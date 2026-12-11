@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PageIntro } from "@/components/workspace/page-frame";
-import { PasswordForm } from "@/components/workspace/password-form";
+import { PageIntro } from "@/components/workspace/klant/page-intro";
+import { PasswordForm } from "@/components/workspace/klant/password-form";
 import { hasPassword, requireSession } from "@/lib/auth";
 import { workspaceRoutes } from "@/lib/product";
 

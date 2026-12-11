@@ -3,11 +3,11 @@ import {
   Body,
   Button,
   Container,
-  Font,
   Head,
   Heading,
   Hr,
   Html,
+  Img,
   Link,
   Preview,
   Section,
@@ -18,13 +18,13 @@ import {
 import { site } from "@/lib/site";
 
 export const emailColors = {
-  ink: "#121212",
-  ivory: "#f3f0e8",
-  olive: "#5a604c",
-  stone: "#d4cfc3",
-  copper: "#c7663a",
-  copperDark: "#a64d27",
-  card: "#f7f4ec",
+  ink: "#0B0B0C",
+  ivory: "#F3F1EC",
+  olive: "#55565D",
+  stone: "#D6D2CA",
+  copper: "#1C38F9",
+  copperDark: "#1C38F9",
+  card: "#EBE8E2",
 } as const;
 
 const tailwindConfig = {
@@ -44,8 +44,7 @@ const tailwindConfig = {
   },
 };
 
-const sans = "Outfit, Helvetica, Arial, sans-serif";
-const serif = "Newsreader, Georgia, 'Times New Roman', serif";
+const sans = '"Inter Tight", "Helvetica Neue", Arial, sans-serif';
 
 export function EmailShell({
   preview,
@@ -64,25 +63,6 @@ export function EmailShell({
         <Head>
           <meta content="light" name="color-scheme" />
           <meta content="light" name="supported-color-schemes" />
-          <Font
-            fontFamily="Outfit"
-            fallbackFontFamily={["Helvetica", "Arial", "sans-serif"]}
-            webFont={{
-              url: "https://fonts.gstatic.com/s/outfit/v15/QGYvz_MVcBeNP4NJtEtq.woff2",
-              format: "woff2",
-            }}
-            fontWeight={400}
-            fontStyle="normal"
-          />
-          <style>
-            {`@font-face {
-              font-family: 'Newsreader';
-              font-style: italic;
-              font-weight: 400;
-              mso-font-alt: Georgia;
-              src: url(https://fonts.gstatic.com/s/newsreader/v26/cY9XfjOCX1hbuyalUrK439vogqCz_goCYw7oRd6JFYYzbA.woff2) format('woff2');
-            }`}
-          </style>
         </Head>
         <Body
           className="m-0 bg-ivory p-0"
@@ -91,23 +71,18 @@ export function EmailShell({
         >
           <Preview>{preview}</Preview>
           <Container className="mx-auto my-[32px] w-full max-w-[560px] bg-ivory">
-            <Section style={{ backgroundColor: emailColors.copper }}>
-              <Text className="m-0 text-[4px] leading-[4px]" style={{ color: emailColors.copper }}>
-                &nbsp;
-              </Text>
-            </Section>
             <Section className="px-[32px] pt-[28px] pb-[8px]">
+              <Img
+                src={`${site.url}/images/brand/kopvast-woordmerk-inkt.png`}
+                alt={site.name}
+                width="215"
+                height="32"
+              />
               <Text
-                className="m-0 text-[13px] font-semibold text-ink"
-                style={{ letterSpacing: "0.22em", fontFamily: sans }}
+                className="mt-[12px] mb-0 text-[13px] text-olive"
+                style={{ fontFamily: sans }}
               >
-                {site.name.toUpperCase()}
-              </Text>
-              <Text
-                className="mt-[8px] mb-0 text-[11px] uppercase text-olive"
-                style={{ letterSpacing: "0.16em", fontFamily: sans }}
-              >
-                {site.tagline}
+                {site.brand.merkregel}
               </Text>
             </Section>
             <Section className="px-[32px] pt-[20px] pb-[4px]">
@@ -119,8 +94,8 @@ export function EmailShell({
               </Text>
               <Heading
                 as="h1"
-                className="mt-[10px] mb-0 text-[28px] leading-[34px] font-normal text-ink"
-                style={{ fontFamily: serif, fontStyle: "italic" }}
+                className="mt-[10px] mb-0 text-[28px] leading-[32px] font-extrabold text-ink"
+                style={{ fontFamily: sans, fontWeight: 800, letterSpacing: "-0.025em" }}
               >
                 {title}
               </Heading>
@@ -132,7 +107,7 @@ export function EmailShell({
                 style={{ borderColor: emailColors.stone, borderTop: `1px solid ${emailColors.stone}` }}
               />
               <Text className="m-0 text-[12px] leading-[20px] text-olive" style={{ fontFamily: sans }}>
-                {site.name} — {site.tagline}
+                {site.name} — {site.brand.merkregel}
               </Text>
               <Text className="mt-[4px] mb-0 text-[12px] leading-[20px] text-olive" style={{ fontFamily: sans }}>
                 <Link href={`mailto:${site.email}`} className="text-olive underline">
@@ -155,7 +130,7 @@ export function EmailButton({ href, children }: { href: string; children: ReactN
   return (
     <Button
       href={href}
-      className="box-border rounded-[6px] px-[20px] py-[12px] text-[14px] font-medium no-underline"
+      className="box-border px-[20px] py-[12px] text-[14px] font-semibold no-underline"
       style={{
         fontFamily: sans,
         backgroundColor: emailColors.copperDark,
@@ -172,7 +147,7 @@ export function EmailCode({ code }: { code: string }) {
   const display = digits.length === 6 ? `${digits.slice(0, 3)} ${digits.slice(3)}` : digits;
   return (
     <Section
-      className="my-[8px] rounded-[8px] px-[16px] py-[20px] text-center"
+      className="my-[8px] px-[16px] py-[20px] text-center"
       style={{ backgroundColor: emailColors.card }}
     >
       <Text

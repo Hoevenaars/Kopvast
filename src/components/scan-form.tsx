@@ -3,26 +3,19 @@
 import { useActionState } from "react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { runScan } from "@/app/(marketing)/websitecheck/actions";
-import { ButtonLink } from "@/components/button-link";
-import { buttonVariants } from "@/components/ui/button";
+import { KvButtonLink } from "@/components/kv/button";
 import { cta, routes } from "@/lib/site";
-import { cn } from "@/lib/utils";
 
 const fieldClass =
-  "h-12 w-full min-w-0 rounded-md border border-stone bg-ivory px-4 text-base text-ink outline-none placeholder:text-olive/70 focus-visible:border-copper focus-visible:ring-3 focus-visible:ring-copper/30";
-
-const kvFieldClass =
-  "h-[60px] w-full min-w-0 border-2 border-kv-inkt bg-kv-papier px-5 text-lg text-kv-inkt outline-none placeholder:text-kv-zacht focus-visible:border-kv-kobalt";
-const kvButtonClass =
+  "h-[60px] w-full min-w-0 border-2 border-kv-inkt bg-kv-papier px-5 text-lg text-kv-inkt outline-none placeholder:text-kv-zacht";
+const buttonClass =
   "inline-flex h-[60px] shrink-0 items-center justify-center gap-2.5 bg-kv-kobalt px-7 text-lg font-semibold text-kv-papier transition-colors hover:bg-[#1630d6] disabled:opacity-60";
 
-/** `look="kv"` gebruikt huisstijl v2 voor het formulier zelf; de resultaten volgen in fase 1 van het stappenplan. */
-export function ScanForm({ compact = false, look = "classic" }: { compact?: boolean; look?: "classic" | "kv" }) {
-  const kv = look === "kv";
+export function ScanForm({ compact = false }: { compact?: boolean; look?: "classic" | "kv" }) {
   const [result, action, pending] = useActionState(runScan, null);
 
   return (
-    <div className={compact ? "w-full" : "mx-auto max-w-2xl"}>
+    <div className={compact ? "w-full" : "mx-auto w-full max-w-3xl"}>
       <form action={action} className="flex flex-col gap-3 sm:flex-row">
         <label className="sr-only" htmlFor="website-url">
           Websiteadres
@@ -35,49 +28,40 @@ export function ScanForm({ compact = false, look = "classic" }: { compact?: bool
           autoComplete="url"
           required
           placeholder="jouwbedrijf.nl"
-          className={kv ? kvFieldClass : fieldClass}
+          className={fieldClass}
           defaultValue={result && "url" in result ? result.url.replace(/^https?:\/\//, "") : ""}
         />
-        <button
-          type="submit"
-          disabled={pending}
-          className={kv ? kvButtonClass : cn(buttonVariants({ variant: "copper", size: "lg" }), "h-12 shrink-0")}
-        >
+        <button type="submit" disabled={pending} className={buttonClass}>
           {pending ? <LoaderCircle className="animate-spin" /> : null}
-          {pending ? "Even kijken" : "Doe de websitecheck"}
-          {pending ? null : <ArrowRight data-icon="inline-end" />}
+          {pending ? "Even kijken" : "Laat je site keuren"}
+          {pending ? null : <ArrowRight aria-hidden className="size-5" />}
         </button>
       </form>
-      <p className={kv ? "mt-3 text-[0.9375rem] text-kv-zacht" : "mt-3 text-sm text-olive"}>
-        We kijken alleen naar de openbare homepage. Geen oordeel over je bedrijf, geen automatische
-        opvolgmail.
+      <p className="mt-3 text-[0.9375rem] text-kv-zacht">
+        We kijken alleen naar de openbare homepage. Geen oordeel over je bedrijf, geen automatische opvolgmail.
       </p>
 
       {result?.status === "invalid" || result?.status === "blocked" ? (
-        <div role="alert" className="mt-8 rounded-xl border border-destructive/30 bg-ivory p-5">
-          <p className="font-medium text-ink">Dit adres kunnen we niet controleren</p>
-          <p className="mt-2 text-sm leading-6 text-olive">{result.message}</p>
-          <p className="mt-2 text-sm leading-6 text-olive">
-            Controleer het adres, of stel je vraag zonder website.
-          </p>
+        <div role="alert" className="mt-8 border-2 border-kv-inkt bg-kv-vlak p-5">
+          <p className="text-lg font-semibold text-kv-inkt">Dit adres kunnen we niet controleren</p>
+          <p className="mt-2 text-lg leading-7 text-kv-zacht">{result.message}</p>
+          <p className="mt-2 text-lg leading-7 text-kv-zacht">Controleer het adres, of stel je vraag zonder website.</p>
           <div className="mt-5">
-            <ButtonLink href={cta.discuss.href} variant="olive">
+            <KvButtonLink href={cta.discuss.href} variant="outline">
               Bespreek je vraag
-              <ArrowRight data-icon="inline-end" />
-            </ButtonLink>
+            </KvButtonLink>
           </div>
         </div>
       ) : null}
 
       {result?.status === "unreachable" ? (
-        <div role="status" className="mt-8 rounded-xl border border-stone/70 bg-ivory p-5">
-          <p className="font-medium text-ink">Deze website is nu niet bereikbaar</p>
-          <p className="mt-2 text-sm leading-6 text-olive">{result.message}</p>
+        <div role="status" className="mt-8 border-2 border-kv-inkt bg-kv-vlak p-5">
+          <p className="text-lg font-semibold text-kv-inkt">Deze website is nu niet bereikbaar</p>
+          <p className="mt-2 text-lg leading-7 text-kv-zacht">{result.message}</p>
           <div className="mt-5">
-            <ButtonLink href={cta.discuss.href} variant="olive">
+            <KvButtonLink href={cta.discuss.href} variant="outline">
               Bespreek je vraag
-              <ArrowRight data-icon="inline-end" />
-            </ButtonLink>
+            </KvButtonLink>
           </div>
         </div>
       ) : null}
@@ -85,59 +69,51 @@ export function ScanForm({ compact = false, look = "classic" }: { compact?: bool
       {result?.status === "ok" ? (
         <div className="mt-10 space-y-8">
           <div>
-            <p className="text-xs tracking-[0.16em] text-stone uppercase">
-              Aandachtspunten voor {result.url.replace(/^https?:\/\//, "")}
-            </p>
-            <h2 className="mt-2 text-3xl text-ink">Maximaal drie concrete punten</h2>
-            <p className="mt-3 text-sm leading-6 text-olive">
+            <p className="kv-label text-kv-zacht">Aandachtspunten voor {result.url.replace(/^https?:\/\//, "")}</p>
+            <h2 className="kv-display mt-3 text-4xl">Maximaal drie concrete punten</h2>
+            <p className="mt-4 text-lg leading-8 text-kv-zacht">
               We scheiden feiten van observaties. Ontbrekende gegevens vullen we niet aan.
             </p>
           </div>
 
           {result.findings.length === 0 ? (
-            <div className="rounded-xl border border-stone/70 bg-[#f7f4ec] p-5">
-              <p className="font-medium text-ink">De basis ziet er verzorgd uit</p>
-              <p className="mt-2 text-sm leading-6 text-olive">
-                We vonden geen van de standaard zwakke plekken op de homepage. Dat zegt nog niet alles over
-                merksamenhang of aanvraagkwaliteit. Daarvoor kijken we inhoudelijk verder.
+            <div className="border-t-2 border-kv-inkt bg-kv-vlak p-6">
+              <p className="text-lg font-semibold">De basis ziet er verzorgd uit</p>
+              <p className="mt-2 text-lg leading-8 text-kv-zacht">
+                We vonden geen van de standaard zwakke plekken op de homepage. Dat zegt nog niet alles over merksamenhang of de aanvraag. Daarvoor kijken we inhoudelijk verder.
               </p>
             </div>
           ) : (
             <ol className="space-y-4">
               {result.findings.map((finding, index) => (
-                <li key={finding.id} className="rounded-xl border border-stone/60 bg-ivory p-5">
-                  <p className="text-xs tracking-[0.14em] text-copper uppercase">
+                <li key={finding.id} className="border-t-2 border-kv-inkt bg-kv-vlak p-6">
+                  <p className="kv-label text-kv-kobalt">
                     0{index + 1} · {finding.kind}
                   </p>
-                  <h3 className="mt-2 text-2xl text-ink">{finding.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-olive">{finding.detail}</p>
-                  <p className="mt-3 text-xs text-stone">{finding.evidence}</p>
+                  <h3 className="mt-2 text-2xl font-extrabold tracking-[-0.02em]">{finding.title}</h3>
+                  <p className="mt-2 text-lg leading-8 text-kv-zacht">{finding.detail}</p>
+                  <p className="mt-3 text-base text-kv-zacht">{finding.evidence}</p>
                 </li>
               ))}
             </ol>
           )}
 
-          <div className="rounded-2xl bg-ink p-6 text-ivory md:p-8">
-            <p className="text-xs tracking-[0.16em] text-stone uppercase">Daarna</p>
-            <h3 className="font-heading mt-2 text-3xl">Wil je hier verder over praten?</h3>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-ivory/75">
-              De check stopt bij deze aandachtspunten. Een vervolg is vrijblijvend. Er volgt geen pakket en geen
-              prijs tot er een voorstel is.
+          <div className="bg-kv-kobalt p-6 text-kv-papier md:p-8">
+            <p className="kv-label text-kv-papier/80">Daarna</p>
+            <h3 className="mt-2 text-3xl font-extrabold tracking-[-0.02em]">Wil je hier verder over praten?</h3>
+            <p className="mt-3 max-w-xl text-lg leading-8">
+              De check stopt bij deze aandachtspunten. Eerst een gesprek. Dan een voorstel met vaste scope en vaste prijs.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink
+              <KvButtonLink
                 href={`${routes.contact}?dienst=website-vernieuwen&website=${encodeURIComponent(result.url)}&cta=websitecheck`}
+                variant="inverse"
               >
                 Bespreek deze punten
-                <ArrowRight data-icon="inline-end" />
-              </ButtonLink>
-              <ButtonLink
-                href={cta.discuss.href}
-                variant="outline"
-                className="border-white/20 bg-transparent text-ivory hover:bg-white/10"
-              >
+              </KvButtonLink>
+              <KvButtonLink href={cta.discuss.href} variant="outline-inverse" arrow="none">
                 {cta.discuss.label}
-              </ButtonLink>
+              </KvButtonLink>
             </div>
           </div>
         </div>

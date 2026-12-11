@@ -157,7 +157,7 @@ export function confirmationPlainText(
   source: string,
   copy = confirmationCopy(source)
 ) {
-  return [`Hallo ${name},`, "", copy.text, "", site.name, site.tagline, site.url].join("\n");
+  return [`Hallo ${name},`, "", copy.text, "", site.name, site.brand.merkregel, site.url].join("\n");
 }
 
 export function notificationIntro(lead: LeadEmailFields) {

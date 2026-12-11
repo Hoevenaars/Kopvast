@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { RequestForm } from "@/components/workspace/request-form";
-import { PageIntro } from "@/components/workspace/page-frame";
-import { EmptyState } from "@/components/workspace/shell";
-import { StatusBadge, toneForStatus } from "@/components/workspace/status-badge";
+import { RequestForm } from "@/components/workspace/klant/request-form";
+import { PageIntro } from "@/components/workspace/klant/page-intro";
+import { EmptyState } from "@/components/workspace/klant/page-intro";
+import { StatusBadge, toneForStatus } from "@/components/workspace/klant/status-badge";
 import { requireSession } from "@/lib/auth";
 import { changeRequestStatuses } from "@/lib/production";
 import { labelFor, requestStatuses, requestTypes, workspaceRoutes } from "@/lib/product";
@@ -42,10 +42,10 @@ export default async function CustomerChangesPage() {
               <h2 className="text-lg font-semibold">Reviewwijzigingen</h2>
               <ul className="space-y-3">
                 {reviewChanges.map((item) => (
-                  <li key={item.id} className="rounded-2xl border border-ink/10 bg-white p-5">
+                  <li key={item.id} className="border-t-2 border-kv-inkt bg-kv-vlak p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-xs text-olive">{item.page_section}</p>
+                        <p className="text-xs text-kv-zacht">{item.page_section}</p>
                         <h2 className="mt-1 text-base font-semibold">{item.body}</h2>
                       </div>
                       <StatusBadge label={labelFor(changeRequestStatuses, item.status)} tone={toneForStatus(item.status)} />
@@ -60,10 +60,10 @@ export default async function CustomerChangesPage() {
           ) : workspace.requests.length === 0 ? null : (
             <ul className="space-y-3">
               {workspace.requests.map((item) => (
-                <li key={item.id} className="rounded-2xl border border-ink/10 bg-white p-5">
+                <li key={item.id} className="border-t-2 border-kv-inkt bg-kv-vlak p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs text-olive">{labelFor(requestTypes, item.type)}</p>
+                      <p className="text-xs text-kv-zacht">{labelFor(requestTypes, item.type)}</p>
                       <h2 className="mt-1 text-base font-semibold">{item.title}</h2>
                     </div>
                     <StatusBadge label={labelFor(requestStatuses, item.status)} tone={toneForStatus(item.status)} />

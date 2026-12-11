@@ -34,11 +34,11 @@ export default async function PublicProposalPage({ params }: { params: Promise<{
     : "Dit is een eerdere versie van het voorstel.";
 
   return (
-    <main className="container-page max-w-3xl space-y-10 py-10 md:py-16">
+    <main className="kv-container max-w-3xl space-y-10 py-10 md:py-16">
       <ProposalDocument snapshot={snapshot} banner={banner} />
       <section className="space-y-4 pb-16">
-        <h2 className="text-sm font-semibold tracking-[0.14em] text-olive uppercase">Acties</h2>
-        <p className="text-sm text-olive">
+        <h2 className="text-sm font-semibold tracking-[0.14em] text-kv-zacht uppercase">Acties</h2>
+        <p className="text-sm text-kv-zacht">
           {snapshot.organization} · {snapshot.number} · {formatEuro(snapshot.totals.subtotalCents)} excl. btw
         </p>
         <ProposalResponse

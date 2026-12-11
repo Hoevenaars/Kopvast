@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PageIntro } from "@/components/workspace/page-frame";
-import { EmptyState } from "@/components/workspace/shell";
-import { ProjectPayment } from "@/components/workspace/project-payment";
-import { StatusBadge, toneForStatus } from "@/components/workspace/status-badge";
+import { PageIntro } from "@/components/workspace/klant/page-intro";
+import { EmptyState } from "@/components/workspace/klant/page-intro";
+import { ProjectPayment } from "@/components/workspace/klant/project-payment";
+import { StatusBadge, toneForStatus } from "@/components/workspace/klant/status-badge";
 import { requireSession } from "@/lib/auth";
 import { loadOrganizationBilling } from "@/lib/billing";
 import { labelFor, projectStatuses, projectTypes, workspaceRoutes } from "@/lib/product";
@@ -43,10 +43,10 @@ export default async function CustomerWebsitePage() {
                 ? asExternalUrl(workspace.organization.website) || asExternalUrl(production?.preview_url)
                 : asExternalUrl(production?.preview_url);
             return (
-              <li key={project.id} className="rounded-2xl border border-ink/10 bg-white p-5">
+              <li key={project.id} className="border-t-2 border-kv-inkt bg-kv-vlak p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs tracking-[0.16em] text-olive uppercase">{labelFor(projectTypes, project.type)}</p>
+                    <p className="text-xs tracking-[0.16em] text-kv-zacht uppercase">{labelFor(projectTypes, project.type)}</p>
                     <h2 className="mt-2 text-lg font-semibold">{project.title}</h2>
                   </div>
                   <StatusBadge label={labelFor(projectStatuses, project.status)} tone={toneForStatus(project.status)} />

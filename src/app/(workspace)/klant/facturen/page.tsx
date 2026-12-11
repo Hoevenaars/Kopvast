@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PageIntro } from "@/components/workspace/page-frame";
-import { EmptyState } from "@/components/workspace/shell";
-import { StatusBadge, toneForStatus } from "@/components/workspace/status-badge";
+import { PageIntro } from "@/components/workspace/klant/page-intro";
+import { EmptyState } from "@/components/workspace/klant/page-intro";
+import { StatusBadge, toneForStatus } from "@/components/workspace/klant/status-badge";
 import { requireSession } from "@/lib/auth";
 import { loadOrganizationBilling } from "@/lib/billing";
 import { formatDateNl, formatEuro, invoiceStatuses } from "@/lib/invoices";
@@ -28,7 +28,7 @@ export default async function CustomerInvoicesPage() {
       />
 
       {activeRecurring.length > 0 ? (
-        <section className="rounded-2xl border border-ink/10 bg-white p-5">
+        <section className="border-t-2 border-kv-inkt bg-kv-vlak p-5">
           <div className="text-xs font-semibold tracking-[0.14em] text-ink/35 uppercase">Beheer</div>
           <ul className="mt-4 space-y-3">
             {activeRecurring.map((item) => (
@@ -47,7 +47,7 @@ export default async function CustomerInvoicesPage() {
       {billing.invoices.length === 0 ? (
         <EmptyState title="Nog geen facturen" text="Zodra Kopvast een bedrag klaarzet, zie je hier de status." />
       ) : (
-        <ul className="divide-y divide-ink/8 overflow-hidden rounded-2xl border border-ink/10 bg-white">
+        <ul className="divide-y divide-ink/8 overflow-hidden border-t-2 border-kv-inkt bg-kv-vlak">
           {billing.invoices.map((invoice) => (
             <li key={invoice.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div>

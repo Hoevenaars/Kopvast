@@ -140,6 +140,7 @@ export function AcquisitionUnreachableEmail({
         /^KOPVAST$/i.test(item) ||
         item === site.name ||
         item === site.tagline ||
+        item === site.brand.merkregel ||
         item === site.email ||
         item === CHOICE_INTRO ||
         item === REPLY_HINT ||
@@ -190,7 +191,7 @@ export function AcquisitionUnreachableEmail({
           </Section>
           <Text style={styles.replyText}>{REPLY_HINT}</Text>
           <Text style={styles.signature}>{site.name}</Text>
-          <Text style={styles.tagline}>{site.tagline}</Text>
+          <Text style={styles.tagline}>{site.brand.merkregel}</Text>
           <Section style={styles.footer}>
             <Text style={styles.footerText}>{site.email}</Text>
             <Text style={styles.footerText}>

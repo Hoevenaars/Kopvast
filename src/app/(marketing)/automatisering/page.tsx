@@ -1,34 +1,37 @@
 import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
-import { ButtonLink } from "@/components/button-link";
+import { JsonLd } from "@/components/json-ld";
 import { CtaBand } from "@/components/cta-band";
+import { KvButtonLink } from "@/components/kv/button";
 import { PageHero } from "@/components/page-hero";
-import { cta, pageMeta, processSteps, routes } from "@/lib/site";
+import { breadcrumbJsonLd, jsonLdGraph, serviceJsonLd } from "@/lib/seo";
+import { cta, pageMeta, processSteps, routes, site } from "@/lib/site";
+
+const intro = `Aanvragen, offertes en planning gekoppeld. AI alleen waar het tijd oplevert. Geen vaste pakketprijs: de prijs staat in het voorstel. Voor ondernemers in de ${site.regionLabel}.`;
 
 export const metadata: Metadata = pageMeta(
   routes.automatisering,
-  "Automatisering & AI",
-  "Minder handmatig werk door praktische automatisering, slimme koppelingen en AI waar dat echt waarde toevoegt. Op maat, zonder vaste pakketprijs."
+  "Automatisering in Arnhem en Nijmegen",
+  `Koppelingen en automatisering voor ondernemers in de ${site.regionLabel}. Geen vaste pakketprijs. De prijs staat in het voorstel.`
 );
 
 const situations = [
   {
-    title: "Aanvragen komen binnen en worden handmatig overgezet",
-    problem: "Een formulier, een mail of een appje belandt in een inbox. Iemand typt de gegevens daarna opnieuw over in de agenda, de administratie of een spreadsheet.",
-    solution: "De aanvraag kan op één plek binnenkomen en de gegevens die je al hebt meteen op de juiste plek zetten.",
-    meaning: "Minder overtikken, minder kans dat een aanvraag blijft liggen, en een snellere eerste reactie naar de klant.",
+    title: "Aanvragen worden overgetypt",
+    problem: "Een formulier, een mail of een appje belandt in een inbox. Iemand typt de gegevens daarna opnieuw over.",
+    solution: "De aanvraag komt op één plek binnen. De gegevens die je al hebt, gaan meteen naar de juiste plek.",
+    meaning: "Minder overtikken. Minder kans dat een aanvraag blijft liggen.",
   },
   {
-    title: "Verschillende systemen bevatten dezelfde gegevens",
-    problem: "Naam, adres of opdracht staat in het ene systeem anders dan in het andere. Bij elke wijziging moet iemand onthouden waar die nog meer moet worden aangepast.",
-    solution: "Een koppeling kan het bronsysteem leidend maken en de andere systemen bijwerken met dezelfde gegevens.",
-    meaning: "Eén waarheid voor je klantgegevens, minder correctiewerk en minder kans dat een factuur of planning van een verouderd gegeven uitgaat.",
+    title: "Dezelfde gegevens, twee systemen",
+    problem: "Naam of opdracht staat in het ene systeem anders dan in het andere.",
+    solution: "Een koppeling maakt één systeem leidend en werkt de rest bij.",
+    meaning: "Eén waarheid voor je klantgegevens. Minder correctiewerk.",
   },
   {
-    title: "Terugkerende werkzaamheden kosten onnodig tijd",
-    problem: "Elke week dezelfde stappen: een overzicht maken, een herinnering sturen, een map vullen of een status bijwerken.",
-    solution: "Die vaste reeks kan een workflow worden die start zodra de aanleiding er is, met een menselijke controle op het moment dat een keuze nodig is.",
-    meaning: "De uren gaan naar het werk dat echt aandacht vraagt. Wat zich herhaalt, loopt op de achtergrond mee.",
+    title: "Elke week dezelfde stappen",
+    problem: "Een overzicht, een herinnering, een map of een status. Elke week opnieuw.",
+    solution: "Die reeks wordt een workflow. Een mens kijkt mee waar een keuze nodig is.",
+    meaning: "De uren gaan naar werk dat aandacht vraagt.",
   },
 ];
 
@@ -37,81 +40,85 @@ const steps = [
   "Het proces vereenvoudigen",
   "Een passende oplossing ontwerpen",
   "Klein beginnen en testen",
-  "Waar waarde bewezen is, verder automatiseren",
+  "Verder automatiseren waar het waarde heeft",
 ];
 
 export default function AutomationPage() {
   return (
     <>
+      <JsonLd
+        data={jsonLdGraph(
+          breadcrumbJsonLd([{ name: "De techniek erachter", path: routes.automatisering }]),
+          serviceJsonLd({ title: "De techniek erachter", text: intro, href: routes.automatisering })
+        )}
+      />
       <PageHero
-        eyebrow="Automatisering & AI"
-        title="Minder handmatig werk. Meer ruimte om te ondernemen."
-        text="Kopvast helpt bedrijven om terugkerende werkzaamheden slimmer te organiseren. Met praktische automatisering, slimme koppelingen en AI waar dat echt waarde toevoegt."
-        actions={
-          <ButtonLink href={cta.automation.href}>
-            {cta.automation.label}
-            <ArrowRight data-icon="inline-end" />
-          </ButtonLink>
-        }
+        eyebrow="De techniek erachter"
+        title="Minder handwerk. Meer tijd voor klanten."
+        text={intro}
+        actions={<KvButtonLink href={cta.automation.href}>{cta.project.label}</KvButtonLink>}
       />
 
-      <section className="container-page py-16">
-        <h2 className="text-3xl text-ink">Drie situaties die we vaak tegenkomen</h2>
-        <p className="mt-4 max-w-2xl text-sm leading-6 text-olive">
-          Voorbeelden van hoe het werk kan lopen. Geen klantcases en geen belofte van een vaste besparing.
-        </p>
-        <div className="mt-8 grid gap-6 lg:grid-cols-3">
+      <section className="kv-container pb-24 md:pb-32">
+        <div className="border-t-2 border-kv-inkt pt-6">
+          <h2 className="kv-display max-w-4xl text-[2.5rem] md:text-6xl">Drie situaties.</h2>
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-kv-zacht">
+            Voorbeelden van hoe het werk kan lopen. Geen klantcases. Geen belofte van een vaste besparing.
+          </p>
+        </div>
+        <ul className="mt-14 grid gap-6 lg:grid-cols-3">
           {situations.map((item) => (
-            <article key={item.title} className="rounded-2xl border border-stone/50 p-6">
-              <h3 className="text-xl text-ink">{item.title}</h3>
-              <p className="mt-4 text-sm leading-6 text-olive">
-                <span className="font-medium text-ink">Het probleem. </span>
+            <li key={item.title} className="flex flex-col border-t-[6px] border-kv-kobalt bg-kv-vlak p-8">
+              <h3 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em]">{item.title}</h3>
+              <p className="mt-4 text-lg leading-7 text-kv-zacht">
+                <span className="font-semibold text-kv-inkt">Het probleem. </span>
                 {item.problem}
               </p>
-              <p className="mt-3 text-sm leading-6 text-olive">
-                <span className="font-medium text-ink">Een mogelijke oplossing. </span>
+              <p className="mt-3 text-lg leading-7 text-kv-zacht">
+                <span className="font-semibold text-kv-inkt">Een mogelijke oplossing. </span>
                 {item.solution}
               </p>
-              <p className="mt-3 text-sm leading-6 text-ink">
-                <span className="font-medium">Wat dat kan betekenen. </span>
+              <p className="mt-3 text-lg leading-7">
+                <span className="font-semibold">Wat dat betekent. </span>
                 {item.meaning}
               </p>
-            </article>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <section className="border-y border-stone/40 bg-[#f7f4ec]">
-        <div className="container-page grid gap-10 py-16 lg:grid-cols-[0.9fr_1.1fr]">
+      <section className="kv-container pb-24 md:pb-32">
+        <div className="grid gap-10 border-t-2 border-kv-inkt pt-6 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
-            <h2 className="text-3xl text-ink">Zo pakken we het aan</h2>
-            <p className="mt-4 text-base leading-7 text-olive">
-              Eerst het werk begrijpen. Daarna een oplossing die past bij die stappen, met een mens waar een keuze nodig blijft.
+            <h2 className="kv-display text-[2.5rem] md:text-6xl">Zo pakken we het aan.</h2>
+            <p className="mt-6 text-lg leading-8 text-kv-zacht">
+              Eerst het werk begrijpen. Daarna een oplossing die past, met een mens waar een keuze nodig blijft.
             </p>
           </div>
           <ol className="space-y-4">
             {steps.map((step, index) => (
-              <li key={step} className="flex gap-4">
-                <span className="text-sm tracking-[0.14em] text-copper uppercase">0{index + 1}</span>
-                <span className="text-base text-ink">{step}</span>
+              <li key={step} className="flex gap-4 border-t-2 border-kv-lijn pt-4">
+                <span className="font-kv-mono text-sm text-kv-kobalt">0{index + 1}</span>
+                <span className="text-lg">{step}</span>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section className="container-page py-16">
-        <h2 className="text-3xl text-ink">De prijs volgt uit de situatie</h2>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-olive">
-          Automatisering heeft geen vaste pakketprijs. We kijken naar het proces en zetten de prijs in het
-          voorstel. Een besparing hangt af van hoe het werk nu loopt; die beloven we niet vooraf.
-        </p>
-        <p className="mt-4 max-w-2xl text-sm leading-6 text-olive">
-          De vier stappen van Kopvast blijven hetzelfde: {processSteps.map((step) => step.title.toLowerCase()).join(", ")}.
-        </p>
+      <section className="kv-container pb-24 md:pb-32">
+        <div className="border-t-2 border-kv-inkt pt-6">
+          <h2 className="kv-display max-w-4xl text-[2.5rem] md:text-6xl">De prijs volgt uit de situatie.</h2>
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-kv-zacht">
+            Automatisering heeft geen vaste pakketprijs. We kijken naar het proces en zetten de prijs in het voorstel. Een besparing hangt af van hoe het werk nu loopt. Die beloven we niet vooraf.
+          </p>
+          <p className="mt-4 max-w-2xl text-lg leading-8 text-kv-zacht">
+            De vier stappen blijven hetzelfde: {processSteps.map((step) => step.title.toLowerCase()).join(", ")}.
+          </p>
+        </div>
       </section>
 
-      <CtaBand title="Bespreek wat slimmer kan." primary={cta.automation} />
+      <CtaBand primary={{ href: cta.automation.href, label: cta.project.label }} />
     </>
   );
 }

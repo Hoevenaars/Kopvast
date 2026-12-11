@@ -1,27 +1,21 @@
-import { ArrowRight } from "lucide-react";
-import { ButtonLink } from "@/components/button-link";
+import { KvButtonLink } from "@/components/kv/button";
 import { cta } from "@/lib/site";
 
 export function MaatwerkBlock() {
   return (
-    <section className="border-y border-stone/40 bg-[#f7f4ec]">
-      <div className="container-page grid gap-8 py-16 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+    <section className="kv-container pb-24 md:pb-32">
+      <div className="grid items-end gap-8 border-t-2 border-kv-inkt pt-6 lg:grid-cols-[1.2fr_0.8fr]">
         <div>
-          <h2 className="font-heading text-4xl leading-tight text-ink md:text-5xl">
-            Meer nodig? Dan maken we maatwerk.
-          </h2>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-olive">
-            Het vaste websitepakket is bewust strak afgebakend. Heb je een grotere website, webshop,
-            reserveringssysteem, klantomgeving, extra talen of specifieke koppelingen nodig? Dan bekijken we
-            wat nodig is en maken we een aparte aanpak, planning en prijs.
+          <h2 className="kv-display text-[2.5rem] md:text-6xl">Meer nodig? Dan maken we maatwerk.</h2>
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-kv-zacht">
+            Het vaste websitepakket is bewust strak afgebakend. Een grotere site, webshop, reservering, klantomgeving, extra taal of koppeling krijgt een eigen aanpak, planning en prijs.
           </p>
-          <p className="mt-4 text-sm text-olive">Maatwerk valt buiten de vaste pakketprijs.</p>
+          <p className="mt-4 text-lg text-kv-zacht">Maatwerk valt buiten de vaste pakketprijs.</p>
         </div>
         <div>
-          <ButtonLink href={cta.customIdea.href}>
-            {cta.customIdea.label}
-            <ArrowRight data-icon="inline-end" />
-          </ButtonLink>
+          <KvButtonLink href={cta.customIdea.href} variant="outline">
+            {cta.project.label}
+          </KvButtonLink>
         </div>
       </div>
     </section>

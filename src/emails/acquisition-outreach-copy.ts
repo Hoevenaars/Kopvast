@@ -247,7 +247,7 @@ export function resolveAcquisitionOutreachProps(
     subject: input.subject,
     greeting: input.greeting?.trim() || "Goedendag,",
     signatureName: input.signatureName?.trim() || site.name,
-    signatureTagline: input.signatureTagline?.trim() || site.tagline,
+    signatureTagline: input.signatureTagline?.trim() || site.brand.merkregel,
     openingObservation:
       input.openingObservation?.trim() ||
       parsed.openingObservation?.trim() ||

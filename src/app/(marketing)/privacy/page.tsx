@@ -1,24 +1,27 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
-import { site } from "@/lib/site";
+import { breadcrumbJsonLd, jsonLdGraph } from "@/lib/seo";
+import { pageMeta, routes, site } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Privacy",
-  description:
-    "Kopvast verwerkt persoonsgegevens spaarzaam. Deze pagina is een praktische toelichting, geen vervanging van juridisch advies.",
-};
+export const metadata: Metadata = pageMeta(
+  routes.privacy,
+  "Privacy",
+  "Kopvast verwerkt persoonsgegevens spaarzaam. Praktische toelichting, geen vervanging van juridisch advies."
+);
 
 export default function PrivacyPage() {
   return (
     <>
+      <JsonLd data={jsonLdGraph(breadcrumbJsonLd([{ name: "Privacy", path: routes.privacy }]))} />
       <PageHero
         eyebrow="Privacy"
         title="Alleen wat nodig is om je te helpen."
         text="Kopvast verwerkt persoonsgegevens spaarzaam. Deze pagina is een praktische toelichting, geen vervanging van juridisch advies."
       />
-      <article className="container-page max-w-3xl space-y-8 py-16 text-sm leading-7 text-olive">
+      <article className="kv-container max-w-3xl space-y-8 py-16 text-sm leading-7 text-kv-zacht">
         <section>
-          <h2 className="font-heading text-2xl text-ink">Wie is verantwoordelijk</h2>
+          <h2 className="font-extrabold tracking-[-0.02em] text-2xl text-kv-inkt">Wie is verantwoordelijk</h2>
           <p className="mt-3">
             Aanvragen via deze website worden behandeld door Kopvast, te bereiken via de
             formulieren of{" "}
@@ -30,7 +33,7 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="font-heading text-2xl text-ink">Wat we verzamelen</h2>
+          <h2 className="font-extrabold tracking-[-0.02em] text-2xl text-kv-inkt">Wat we verzamelen</h2>
           <p className="mt-3">
             Via het website- of maatwerkformulier: naam, e-mail, optioneel telefoon, bedrijf, website
             en toelichting. Via de websitecheck: het opgegeven publieke webadres en de openbare HTML
@@ -41,7 +44,7 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="font-heading text-2xl text-ink">Waarom</h2>
+          <h2 className="font-extrabold tracking-[-0.02em] text-2xl text-kv-inkt">Waarom</h2>
           <p className="mt-3">
             Aanvragen slaan we op om je te kunnen helpen en om dubbele berichten te voorkomen. De
             websitecheck bestaat om je inzichten te tonen, een passend aanbod te laten zien en intern
@@ -49,7 +52,7 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="font-heading text-2xl text-ink">Bewaartermijn in de pilot</h2>
+          <h2 className="font-extrabold tracking-[-0.02em] text-2xl text-kv-inkt">Bewaartermijn in de pilot</h2>
           <p className="mt-3">
             Interne beleidskeuze, geen wettelijke standaard: niet-actieve prospectdossiers na
             negentig dagen verwijderen of herbeoordelen. Contracten en administratie volgen later
@@ -58,7 +61,7 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="font-heading text-2xl text-ink">Jouw rechten</h2>
+          <h2 className="font-extrabold tracking-[-0.02em] text-2xl text-kv-inkt">Jouw rechten</h2>
           <p className="mt-3">
             Je kunt inzage, rectificatie of verwijdering vragen via {site.email}. Gebruik het
             contactformulier niet als kanaal voor gevoelige medische, financiële of strafrechtelijke

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PageIntro } from "@/components/workspace/page-frame";
-import { EmptyState } from "@/components/workspace/shell";
+import { PageIntro } from "@/components/workspace/klant/page-intro";
+import { EmptyState } from "@/components/workspace/klant/page-intro";
 import { requireSession } from "@/lib/auth";
 import { assetKinds, labelFor, workspaceRoutes } from "@/lib/product";
 import { loadCustomerWorkspace } from "@/lib/workspace";
@@ -27,11 +27,11 @@ export default async function CustomerMediaPage() {
       {workspace.assets.length === 0 ? (
         <EmptyState title="Nog geen bestanden" text="Zodra er een logo, huisstijl of andere middelen zijn, komen ze hier." />
       ) : (
-        <ul className="divide-y divide-ink/10 rounded-2xl border border-ink/10 bg-white">
+        <ul className="divide-y divide-ink/10 border-t-2 border-kv-inkt bg-kv-vlak">
           {workspace.assets.map((asset) => (
             <li key={asset.id} className="px-5 py-4">
               <p className="text-sm font-medium">{asset.name}</p>
-              <p className="mt-1 text-sm text-olive">{labelFor(assetKinds, asset.kind)}</p>
+              <p className="mt-1 text-sm text-kv-zacht">{labelFor(assetKinds, asset.kind)}</p>
               {asset.note ? <p className="mt-1 text-sm text-ink/45">{asset.note}</p> : null}
               {asset.url ? (
                 <a href={asset.url} className="mt-2 inline-block text-sm underline underline-offset-4" target="_blank" rel="noreferrer">

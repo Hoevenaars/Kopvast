@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
 import { InterestForm } from "@/components/interest-form";
 import { PageHero } from "@/components/page-hero";
+import { breadcrumbJsonLd, jsonLdGraph } from "@/lib/seo";
 import { pageMeta, routes, site } from "@/lib/site";
 
 function first(value: string | string[] | undefined) {
@@ -10,8 +12,8 @@ function first(value: string | string[] | undefined) {
 
 export const metadata: Metadata = pageMeta(
   routes.contact,
-  "Contact",
-  "Stel een vrijblijvende vraag over een website, merk, marketing of automatisering."
+  "Contact met Kopvast",
+  `Stel een vraag over je website, merk of de techniek erachter. We reageren persoonlijk. ${site.email}.`
 );
 
 export default async function ContactPage({
@@ -22,22 +24,22 @@ export default async function ContactPage({
   const params = await searchParams;
   return (
     <>
+      <JsonLd data={jsonLdGraph(breadcrumbJsonLd([{ name: "Contact", path: routes.contact }]))} />
       <PageHero
         eyebrow="Contact"
-        title="Bespreek je idee."
+        title="Bespreek je project."
         text="Een korte vraag is genoeg. Kies het onderwerp dat het dichtst in de buurt komt. We reageren persoonlijk."
       />
-      <section className="container-page grid gap-12 py-16 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-        <div>
-          <p className="text-xs tracking-[0.16em] text-olive uppercase">Direct</p>
-          <p className="mt-3 text-2xl text-ink">
+      <section className="kv-container grid gap-12 pb-24 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+        <div className="border-t-2 border-kv-inkt pt-6">
+          <p className="kv-label text-kv-zacht">Direct</p>
+          <p className="mt-4 text-2xl font-extrabold tracking-[-0.02em]">
             <a className="underline-offset-4 hover:underline" href={`mailto:${site.email}`}>
               {site.email}
             </a>
           </p>
-          <p className="mt-4 max-w-sm text-sm leading-6 text-olive">
-            Heb je nog geen website? Laat dat veld leeg. We hebben naam, e-mail, bedrijfsnaam, onderwerp en
-            een korte toelichting nodig om je vraag op te volgen.
+          <p className="mt-4 max-w-sm text-lg leading-8 text-kv-zacht">
+            Heb je nog geen website? Laat dat veld leeg. We hebben naam, e-mail, bedrijfsnaam, onderwerp en een korte toelichting nodig om je vraag op te volgen.
           </p>
         </div>
         <InterestForm

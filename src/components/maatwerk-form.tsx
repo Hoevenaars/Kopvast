@@ -4,7 +4,7 @@ import { useActionState, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { submitAanvraag } from "@/app/(marketing)/aanvraag/actions";
-import { Field, StepNav, areaClass, fieldClass } from "@/components/form-fields";
+import { Field, StepNav, areaClass, fieldClass } from "@/components/kv/fields";
 import { customFeatures, sizeOptions, timingOptions } from "@/lib/site";
 
 const steps = ["Idee", "Website", "Functionaliteit", "Omvang", "Timing", "Contact"];
@@ -35,10 +35,10 @@ export function MaatwerkForm() {
 
   if (state?.ok) {
     return (
-      <div className="rounded-2xl border border-stone/60 bg-[#f7f4ec] p-8">
-        <CheckCircle2 className="size-8 text-olive" />
-        <h2 className="mt-4 text-3xl text-ink">Idee ontvangen</h2>
-        <p className="mt-3 max-w-lg text-sm leading-6 text-olive">
+      <div className="border border-kv-lijn bg-[#f7f4ec] p-8">
+        <CheckCircle2 className="size-8 text-kv-zacht" />
+        <h2 className="mt-4 text-3xl text-kv-inkt">Idee ontvangen</h2>
+        <p className="mt-3 max-w-lg text-sm leading-6 text-kv-zacht">
           {state.emailed
             ? "We beoordelen wat nodig en haalbaar is. Je krijgt geen automatische vaste prijs. We nemen contact op via het opgegeven e-mailadres."
             : "We beoordelen wat nodig en haalbaar is. Je krijgt geen automatische vaste prijs. We nemen contact met je op."}
@@ -78,7 +78,7 @@ export function MaatwerkForm() {
       <input type="hidden" name="Timing" value={values.timing} />
       <input type="hidden" name="message" value={values.idea} />
 
-      <p className="text-xs tracking-[0.16em] text-olive uppercase">{steps[step]}</p>
+      <p className="text-xs tracking-[0.16em] text-kv-zacht uppercase">{steps[step]}</p>
 
       {step === 0 ? (
         <Field id="idea" label="Wat wil je laten maken?">
@@ -107,9 +107,9 @@ export function MaatwerkForm() {
 
       {step === 2 ? (
         <fieldset className="space-y-3">
-          <legend className="text-sm font-medium text-ink">Gewenste functionaliteit</legend>
+          <legend className="text-sm font-medium text-kv-inkt">Gewenste functionaliteit</legend>
           {customFeatures.map((item) => (
-            <label key={item.value} className="flex items-center gap-3 rounded-xl border border-stone/50 p-3">
+            <label key={item.value} className="flex items-center gap-3 border border-kv-lijn p-3">
               <input
                 type="checkbox"
                 checked={values.features.includes(item.label)}
@@ -117,7 +117,7 @@ export function MaatwerkForm() {
                   setValues((current) => ({ ...current, features: toggle(current.features, item.label) }))
                 }
               />
-              <span className="text-sm text-ink">{item.label}</span>
+              <span className="text-sm text-kv-inkt">{item.label}</span>
             </label>
           ))}
         </fieldset>
@@ -125,9 +125,9 @@ export function MaatwerkForm() {
 
       {step === 3 ? (
         <fieldset className="space-y-3">
-          <legend className="text-sm font-medium text-ink">Indicatieve omvang</legend>
+          <legend className="text-sm font-medium text-kv-inkt">Indicatieve omvang</legend>
           {sizeOptions.map((item) => (
-            <label key={item.value} className="block rounded-xl border border-stone/50 p-4">
+            <label key={item.value} className="block border border-kv-lijn p-4">
               <span className="flex items-center gap-3">
                 <input
                   type="radio"
@@ -136,9 +136,9 @@ export function MaatwerkForm() {
                   checked={values.size === item.label}
                   onChange={() => setValues((current) => ({ ...current, size: item.label }))}
                 />
-                <span className="text-sm font-medium text-ink">{item.label}</span>
+                <span className="text-sm font-medium text-kv-inkt">{item.label}</span>
               </span>
-              <span className="mt-2 block pl-7 text-sm text-olive">{item.text}</span>
+              <span className="mt-2 block pl-7 text-sm text-kv-zacht">{item.text}</span>
             </label>
           ))}
         </fieldset>
@@ -146,9 +146,9 @@ export function MaatwerkForm() {
 
       {step === 4 ? (
         <fieldset className="space-y-3">
-          <legend className="text-sm font-medium text-ink">Gewenste timing</legend>
+          <legend className="text-sm font-medium text-kv-inkt">Gewenste timing</legend>
           {timingOptions.map((item) => (
-            <label key={item.value} className="flex items-center gap-3 rounded-xl border border-stone/50 p-4">
+            <label key={item.value} className="flex items-center gap-3 border border-kv-lijn p-4">
               <input
                 type="radio"
                 name="timing-ui"
@@ -156,7 +156,7 @@ export function MaatwerkForm() {
                 checked={values.timing === item.label}
                 onChange={() => setValues((current) => ({ ...current, timing: item.label }))}
               />
-              <span className="text-sm text-ink">{item.label}</span>
+              <span className="text-sm text-kv-inkt">{item.label}</span>
             </label>
           ))}
         </fieldset>
@@ -199,7 +199,7 @@ export function MaatwerkForm() {
               onChange={(event) => setValues((current) => ({ ...current, phone: event.target.value }))}
             />
           </Field>
-          <p className="text-sm leading-6 text-olive md:col-span-2">
+          <p className="text-sm leading-6 text-kv-zacht md:col-span-2">
             We beoordelen je vraag persoonlijk. Je krijgt geen automatische pakketprijs.
           </p>
         </div>

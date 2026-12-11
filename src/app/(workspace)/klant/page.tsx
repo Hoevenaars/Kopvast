@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, ClipboardCheck, FilePenLine, Globe2, ImageIcon, LifeBuoy, Palette } from "lucide-react";
 import type { ElementType } from "react";
-import { PageIntro } from "@/components/workspace/page-frame";
+import { PageIntro } from "@/components/workspace/klant/page-intro";
 import { requireSession } from "@/lib/auth";
 import { onboardingProgress } from "@/lib/onboarding";
 import { loadOnboardingsForOrganization } from "@/lib/onboarding-store";
@@ -80,16 +80,16 @@ export default async function CustomerDashboard() {
         text="Beheer je website, merk en middelen vanuit één omgeving."
       />
 
-      <section className="rounded-2xl border border-ink/10 bg-white p-5 md:p-6">
+      <section className="border-t-2 border-kv-inkt bg-kv-vlak p-5 md:p-6">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex size-14 items-center justify-center rounded-md bg-ivory">
-              <Globe2 className="size-6 text-olive" />
+            <div className="flex size-14 items-center justify-center bg-kv-vlak">
+              <Globe2 className="size-6 text-kv-zacht" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-semibold">{websiteLabel}</h2>
-                <span className="rounded-full bg-[#E8EFE5] px-2.5 py-1 text-[11px] font-semibold text-[#4D6748]">
+                <span className="rounded-full bg-kv-kobalt/15 px-2.5 py-1 text-[11px] font-semibold text-kv-kobalt">
                   {statusLabel}
                 </span>
               </div>
@@ -104,7 +104,7 @@ export default async function CustomerDashboard() {
           </div>
           <Link
             href={workspaceRoutes.consoleWebsite}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-ink px-4 py-3 text-sm font-semibold text-ivory transition hover:bg-ink/90"
+            className="inline-flex min-h-11 items-center justify-center gap-2 bg-kv-kobalt px-4 py-3 text-sm font-semibold text-kv-papier transition hover:bg-kv-kobalt"
           >
             Website bekijken
             <ArrowRight className="size-4" />
@@ -112,7 +112,7 @@ export default async function CustomerDashboard() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-ink/10 bg-white p-5">
+      <section className="border-t-2 border-kv-inkt bg-kv-vlak p-5">
         <div className="text-xs font-semibold tracking-[0.14em] text-ink/35 uppercase">Actie nodig</div>
         {attention.length === 0 ? (
           <>
@@ -146,7 +146,7 @@ export default async function CustomerDashboard() {
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-ink/10 bg-white p-5">
+        <div className="border-t-2 border-kv-inkt bg-kv-vlak p-5">
           <div className="text-xs font-semibold tracking-[0.14em] text-ink/35 uppercase">Website</div>
           <h3 className="mt-3 text-lg font-semibold">{live ? "Je website is live" : "Je website is in productie"}</h3>
           <p className="mt-2 text-sm leading-6 text-ink/50">
@@ -158,10 +158,10 @@ export default async function CustomerDashboard() {
           </p>
           <div className="mt-5 flex items-center justify-between border-t border-ink/7 pt-4">
             <span className="text-sm text-ink/45">Status</span>
-            <span className="text-sm font-semibold text-olive">{statusLabel}</span>
+            <span className="text-sm font-semibold text-kv-zacht">{statusLabel}</span>
           </div>
         </div>
-        <div className="rounded-2xl border border-ink/10 bg-white p-5">
+        <div className="border-t-2 border-kv-inkt bg-kv-vlak p-5">
           <div className="text-xs font-semibold tracking-[0.14em] text-ink/35 uppercase">Beheer</div>
           <h3 className="mt-3 text-lg font-semibold">Kopvast Beheer</h3>
           <p className="mt-2 text-sm leading-6 text-ink/50">
@@ -174,7 +174,7 @@ export default async function CustomerDashboard() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-ink/10 bg-white p-5">
+      <section className="border-t-2 border-kv-inkt bg-kv-vlak p-5">
         <div className="text-xs font-semibold tracking-[0.14em] text-ink/35 uppercase">Recente wijzigingen</div>
         {recentChanges.length === 0 ? (
           <p className="mt-4 text-sm leading-6 text-ink/50">Nog geen wijzigingen.</p>
@@ -186,7 +186,7 @@ export default async function CustomerDashboard() {
                   <p className="text-sm font-semibold">{item.title}</p>
                   <p className="text-xs text-ink/45">{item.date}</p>
                 </div>
-                <span className="text-sm font-semibold text-olive">{item.status}</span>
+                <span className="text-sm font-semibold text-kv-zacht">{item.status}</span>
               </li>
             ))}
           </ul>
@@ -210,9 +210,9 @@ function QuickAction({
   return (
     <Link
       href={href}
-      className="group rounded-2xl border border-ink/10 bg-white p-5 text-left transition hover:-translate-y-0.5 hover:border-ink/20"
+      className="group border-t-2 border-kv-inkt bg-kv-vlak p-5 text-left transition hover:-translate-y-0.5 hover:border-ink/20"
     >
-      <div className="flex size-10 items-center justify-center rounded-md bg-ivory text-olive">
+      <div className="flex size-10 items-center justify-center bg-kv-vlak text-kv-zacht">
         <Icon className="size-5" />
       </div>
       <h3 className="mt-5 font-semibold">{title}</h3>

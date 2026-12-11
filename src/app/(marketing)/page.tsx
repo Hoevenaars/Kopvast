@@ -204,7 +204,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="self-end">
-            <ScanForm compact look="kv" />
+            <ScanForm compact />
           </div>
         </div>
       </section>

@@ -17,7 +17,7 @@ export function LeadNotificationEmail(lead: LeadNotificationEmailProps) {
     >
       <Text className="mt-0 mb-[16px] text-[15px] leading-[24px] text-olive">{intro}</Text>
       <Section
-        className="rounded-[16px] border border-solid px-[20px] py-[8px]"
+        className="border border-solid px-[20px] py-[8px]"
         style={{ backgroundColor: emailColors.card, borderColor: emailColors.stone }}
       >
         {fields.map((field) => (

@@ -151,11 +151,11 @@ test("loginmail toont een inlogcode in de Kopvast-huisstijl", async () => {
       role: "customer",
     })
   );
-  assert.match(html, /KOPVAST/);
+  assert.match(html, /Kopvast/);
   assert.match(html, /Mijn Kopvast/i);
   assert.match(html, /482 917/);
   assert.doesNotMatch(html, /verify\?token=/);
-  assert.match(html, /#a64d27|rgb\(166,\s*77,\s*39\)/i);
+  assert.match(html, /#1C38F9|rgb\(28,\s*56,\s*249\)/i);
 });
 
 test("wachtwoordmail toont een herstelcode in de Kopvast-huisstijl", async () => {
@@ -165,9 +165,9 @@ test("wachtwoordmail toont een herstelcode in de Kopvast-huisstijl", async () =>
       code: "482917",
     })
   );
-  assert.match(html, /KOPVAST/);
+  assert.match(html, /Kopvast/);
   assert.match(html, /wachtwoord/i);
   assert.match(html, /482 917/);
   assert.doesNotMatch(html, /wachtwoord\/nieuw\?token=/);
-  assert.match(html, /#a64d27|rgb\(166,\s*77,\s*39\)/i);
+  assert.match(html, /#1C38F9|rgb\(28,\s*56,\s*249\)/i);
 });
