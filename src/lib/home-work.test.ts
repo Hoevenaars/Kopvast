@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { pitches } from "../components/work/buitengast-map";
+import { reelSlides, REEL_DWELL_MS } from "../components/work/project-reel-data";
 import { hallSeats, pitchOccupied } from "../components/work/showcase-geometry";
+import { practiceCases } from "./site";
 
 test("de homepage-zaal telt 91 stoelen en kiest rij 2 stoel 5", () => {
   const seats = hallSeats();
@@ -14,6 +16,31 @@ test("de homepage-zaal telt 91 stoelen en kiest rij 2 stoel 5", () => {
   const row4 = seats.filter((seat) => seat.row === 4);
   assert.equal(row4.length, 12);
   assert.ok(row4[5]!.x < row4[6]!.x);
+});
+
+test("de homepage-carrousel toont de vier projecten met caselink", () => {
+  const slides = reelSlides();
+  assert.equal(REEL_DWELL_MS, 8000);
+  assert.deepEqual(
+    slides.map((slide) => slide.slug),
+    practiceCases.map((item) => item.slug)
+  );
+  assert.deepEqual(
+    slides.map((slide) => slide.line),
+    [
+      "Van merkbeleving tot ticketcontrole.",
+      "Van verhuuraanvraag tot geautomatiseerde facturatie.",
+      "Van interactieve plattegrond tot reservering.",
+      "Van zoekvraag tot accommodatieaanbod.",
+    ]
+  );
+  assert.deepEqual(
+    slides.map((slide) => slide.href),
+    slides.map((slide) => `/werk/${slide.slug}`)
+  );
+  assert.equal(slides.filter((slide) => slide.film).map((slide) => slide.slug).join(), "kerklicht");
+  assert.equal(slides.filter((slide) => slide.map).length, 1);
+  assert.ok(slides.every((slide) => slide.image.endsWith(".webp")));
 });
 
 test("de homepage-plattegrond gebruikt de echte Buitengast-plekken", () => {
