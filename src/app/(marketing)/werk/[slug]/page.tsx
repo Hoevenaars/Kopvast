@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CtaBand } from "@/components/cta-band";
 import { JsonLd } from "@/components/json-ld";
 import { CaseShot } from "@/components/work/case-shot";
+import { ProjectShowcase } from "@/components/work/project-showcase";
 import { breadcrumbJsonLd, jsonLdGraph } from "@/lib/seo";
 import { casePath, cta, pageMeta, practiceCase, practiceCases, site } from "@/lib/site";
 
@@ -47,7 +48,11 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         </header>
 
         <div className="kv-container mt-10">
-          <CaseShot item={item} priority sizes="(min-width: 1024px) 86rem, 100vw" />
+          {item.showcase ? (
+            <ProjectShowcase name={item.name} showcase={item.showcase} />
+          ) : (
+            <CaseShot item={item} priority sizes="(min-width: 1024px) 86rem, 100vw" />
+          )}
         </div>
 
         <div className="kv-container grid gap-12 py-16 lg:grid-cols-2">
