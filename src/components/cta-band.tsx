@@ -1,36 +1,41 @@
-import { ArrowRight } from "lucide-react";
-import { ButtonLink } from "@/components/button-link";
-import { cta } from "@/lib/site";
+import { KvButtonLink } from "@/components/kv/button";
+import { cta, routes } from "@/lib/site";
 
+/** Afsluitende actie huisstijl v2: kobalt vlak met de gesprek-knop. */
 export function CtaBand({
-  title = "Benieuwd wat Kopvast voor jouw bedrijf kan betekenen?",
-  primary = cta.discuss,
-  secondary,
+  title,
+  primary = cta.project,
+  secondary = { href: routes.check, label: "Laat je site keuren" },
 }: {
+  /** Laat leeg voor de vaste afsluiter van het merk. */
   title?: string;
   primary?: { href: string; label: string };
   secondary?: { href: string; label: string };
 }) {
   return (
-    <section className="bg-ink text-ivory">
-      <div className="container-page py-16 md:py-20">
-        <h2 className="font-heading max-w-3xl text-3xl leading-tight md:text-5xl">{title}</h2>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <ButtonLink href={primary.href}>
+    <section className="bg-kv-kobalt text-kv-papier">
+      <div className="kv-container py-20 md:py-28">
+        <h2 className="kv-display max-w-4xl text-[2.5rem] md:text-7xl">
+          {title ?? (
+            <>
+              <span className="block">Je bedrijf is verder.</span>
+              <span className="block">Je website straks ook.</span>
+            </>
+          )}
+        </h2>
+        <p className="mt-7 max-w-xl text-lg leading-8 md:text-xl">
+          Eerst een gesprek. Dan een voorstel met vaste scope en vaste prijs.
+        </p>
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <KvButtonLink href={primary.href} variant="inverse">
             {primary.label}
-            <ArrowRight data-icon="inline-end" />
-          </ButtonLink>
+          </KvButtonLink>
           {secondary ? (
-            <ButtonLink
-              href={secondary.href}
-              variant="outline"
-              className="border-white/20 bg-transparent text-ivory hover:bg-white/10"
-            >
+            <KvButtonLink href={secondary.href} variant="outline-inverse" arrow="none">
               {secondary.label}
-            </ButtonLink>
+            </KvButtonLink>
           ) : null}
         </div>
-        <p className="mt-5 text-sm text-ivory/65">Vrijblijvend. Geen opdracht tot je een voorstel accepteert.</p>
       </div>
     </section>
   );

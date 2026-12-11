@@ -16,12 +16,23 @@ function catalogDisplay(id: string) {
 export const site = {
   name: "Kopvast",
   tagline: "Scherp denken. Sterk uitvoeren.",
-  promise: "Sterk zichtbaar. Slim geregeld.",
+  promise: "Je bedrijf is verder dan je website.",
   line: "Persoonlijk waar het telt. Efficiënt waar het kan.",
   url: "https://kopvast.nl",
   email: "contact@kopvast.nl",
+  /** Telefoonnummer pas invullen als het definitief is; tot die tijd blijft het uit de site en de structured data. */
+  phone: null as string | null,
   description:
-    "Kopvast helpt ondernemers en organisaties vooruit met professionele websites, sterke merken, praktische marketing en slimme automatisering.",
+    "Kopvast ontwerpt merken en websites voor ondernemers in de regio Arnhem en Nijmegen, en bouwt de techniek erachter: koppelingen en automatisering die tijd besparen.",
+  /** Huisstijl v2: vaste merkteksten. Gebruik deze, verzin geen varianten. */
+  brand: {
+    kernboodschap: "Je bedrijf is verder dan je website.",
+    onderregel: "Wij ontwerpen je merk en je website, en bouwen wat er achter de schermen nodig is.",
+    merkregel: "Merk, website en de techniek erachter.",
+  },
+  /** Werkgebied voor lokale SEO en structured data. Geen adres tonen. */
+  areaServed: ["Arnhem", "Nijmegen"] as const,
+  regionLabel: "regio Arnhem en Nijmegen",
 };
 
 export function pageMeta(path: string, title: string, description: string): Metadata {
@@ -38,6 +49,11 @@ export function pageMeta(path: string, title: string, description: string): Meta
       type: "website",
       siteName: site.name,
     },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
 }
 
@@ -45,7 +61,6 @@ export const routes = {
   home: "/",
   websites: "/websites",
   merk: "/merk",
-  marketing: "/marketingmiddelen",
   automatisering: "/automatisering",
   werk: "/werk",
   over: "/over-kopvast",
@@ -61,16 +76,16 @@ export const routes = {
 } as const;
 
 export const nav = [
-  { href: routes.websites, label: "Websites" },
-  { href: routes.merk, label: "Merk & ontwerp" },
-  { href: routes.marketing, label: "Marketing & activatie" },
-  { href: routes.automatisering, label: "Automatisering & AI" },
   { href: routes.werk, label: "Werk" },
-  { href: routes.over, label: "Over Kopvast" },
+  { href: routes.merk, label: "Merk" },
+  { href: routes.websites, label: "Website" },
+  { href: routes.automatisering, label: "De techniek erachter" },
+  { href: routes.werkwijze, label: "Werkwijze" },
 ];
 
 export const cta = {
-  discuss: { href: routes.contact, label: "Bespreek je idee" },
+  project: { href: `${routes.contact}?cta=project`, label: "Bespreek je project" },
+  discuss: { href: routes.contact, label: "Bespreek je project" },
   discover: { href: `${routes.contact}?cta=ontdek`, label: "Ontdek wat mogelijk is" },
   work: { href: routes.werk, label: "Bekijk ons werk" },
   website: { href: `${routes.contact}?dienst=website-nieuw&cta=website`, label: "Bespreek jouw website" },
@@ -84,8 +99,8 @@ export const cta = {
   start: { href: `${routes.contact}?dienst=website-nieuw&cta=website`, label: "Bespreek jouw website" },
   customIdea: { href: routes.contact, label: "Bespreek je idee" },
   merk: { href: routes.merk, label: "Bekijk merk en ontwerp" },
-  marketing: { href: routes.marketing, label: "Bekijk marketing en activatie" },
-  templates: { href: `${routes.marketing}#sjablonen`, label: "Bekijk de sjablonen" },
+  marketing: { href: routes.merk, label: "Bekijk merk en middelen" },
+  templates: { href: `${routes.merk}#sjablonen`, label: "Bekijk de sjablonen" },
   refresh: { href: `${routes.merk}#merkrefresh`, label: "Bekijk de merkrefresh" },
 };
 
@@ -138,11 +153,19 @@ export const excludedWebsite = [
   "hosting en beheer, tenzij dat apart in het voorstel staat",
 ];
 
-export const needs = [
-  "Nog geen goede website?",
-  "Je uitstraling kan sterker?",
-  "Je marketingmiddelen passen niet bij elkaar?",
-  "Te veel handmatig werk en dubbele administratie?",
+export const audiences = [
+  {
+    title: "Nog geen website",
+    text: "Klanten zoeken je online en vinden niets, of je concurrent. Kopvast zet je in één traject goed neer: merk én site.",
+  },
+  {
+    title: "Een site die niet meer past",
+    text: "Je bedrijf is gegroeid, je site niet. Tijd voor een uitstraling die laat zien hoe goed je werk is.",
+  },
+  {
+    title: "Te veel handwerk",
+    text: "Offertes, planning en administratie kosten uren die je liever aan klanten besteedt. Kopvast automatiseert het.",
+  },
 ];
 
 export const reasons = [
@@ -167,54 +190,47 @@ export const reasons = [
 export const processSteps = [
   {
     n: "01",
-    title: "Inzicht",
-    text: "We leren het bedrijf kennen en bepalen wat er nodig is.",
+    title: "Kennismaken",
+    text: "We brengen je bedrijf, je doelen en je knelpunten scherp in kaart.",
   },
   {
     n: "02",
-    title: "Richting",
-    text: "Je krijgt een concrete scope en, als dat past, een voorstel.",
+    title: "Voorstel",
+    text: "Vaste scope, vaste planning en een vaste prijs. Geen verrassingen achteraf.",
   },
   {
     n: "03",
-    title: "Realisatie",
-    text: "We ontwerpen en maken het. Jij kijkt mee op de momenten die ertoe doen.",
+    title: "Bouwen",
+    text: "Ontwerp en code, met jou aan tafel bij elk beslismoment.",
   },
   {
     n: "04",
-    title: "Oplevering en vervolg",
-    text: "Na akkoord leveren we op. Hosting, beheer of een volgende stap alleen als dat is afgesproken.",
+    title: "Live",
+    text: "Livegang en overdracht. Hosting, beheer of doorontwikkeling als we dat afspreken.",
   },
 ];
 
 export const services = [
   {
-    href: routes.websites,
-    label: "Websites",
-    title: "Websites",
-    text: "Nieuwe websites, een bestaande site vernieuwen en maatwerk waar de standaard niet past.",
-    result: "Een professionele online uitstraling die vertrouwen wekt en contact eenvoudig maakt.",
-  },
-  {
     href: routes.merk,
-    label: "Merk & ontwerp",
-    title: "Merk & ontwerp",
-    text: "Merkidentiteit, huisstijl, een merkrefresh of een nieuwe visuele richting.",
-    result: "Een herkenbare uitstraling die consequent wordt toegepast.",
+    label: "Merk",
+    title: "Merk",
+    text: "Logo, huisstijl, tone of voice en de middelen die je dagelijks gebruikt: offertes, presentaties en social.",
+    result: "Een merk dat overal herkenbaar staat, van gevel tot offerte.",
   },
   {
-    href: routes.marketing,
-    label: "Marketing & activatie",
-    title: "Marketing & activatie",
-    text: "Presentaties, offertes, flyers, social formats, landingspagina’s en andere middelen.",
-    result: "Middelen die een bedrijf daadwerkelijk kan gebruiken om zich sterker te presenteren.",
+    href: routes.websites,
+    label: "Website",
+    title: "Website",
+    text: "Een snelle, foutloze website in eigen code. Als vast pakket of als maatwerk.",
+    result: "Een site die laat zien hoe goed je werk is en contact eenvoudig maakt.",
   },
   {
     href: routes.automatisering,
-    label: "Automatisering & AI",
-    title: "Automatisering & AI",
-    text: "Terugkerend werk slimmer organiseren, systemen koppelen en AI inzetten waar dat helpt.",
-    result: "Minder dubbel werk, minder handmatige handelingen en meer grip op processen.",
+    label: "De techniek erachter",
+    title: "De techniek erachter",
+    text: "Aanvragen, offertes en planning gekoppeld en geautomatiseerd, met AI waar het echt tijd oplevert.",
+    result: "Minder handwerk en dubbele administratie, meer tijd voor klanten.",
   },
 ];
 

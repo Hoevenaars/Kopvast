@@ -1,12 +1,12 @@
 # Kopvast
 
-Publieke website voor **Kopvast** — scherp denken, sterk uitvoeren.
+Publieke website voor **Kopvast** — je bedrijf is verder dan je website.
 
 Kopvast helpt ondernemers en organisaties sterker naar buiten te komen met websites, merkidentiteit en marketingmiddelen. Duidelijke pakketten waar het kan. Maatwerk waar het nodig is.
 
 ## Wat erin zit
 
-- Merkpagina’s: home, websites, merk, marketingmiddelen, werk, werkwijze, over Kopvast
+- Merkpagina’s: home, websites, merk, automatisering, werk, werkwijze, over Kopvast (`/marketingmiddelen` stuurt door naar `/merk`)
 - Twee aanvraagroutes: vast websitepakket en maatwerk
 - Websitecheck: veilige homepage-check met maximaal drie aandachtspunten
 - Conceptcases tot echte klantcases beschikbaar zijn
@@ -19,6 +19,12 @@ Kopvast helpt ondernemers en organisaties sterker naar buiten te komen met websi
 Testprijzen (excl. btw): Kopvast Website €1.495 eenmalig, Kopvast Beheer €199 per maand.
 
 Acquisitie start leeg. Onder `/admin/instellingen` zet je LIVE aan (typ `LIVE`) of haal je de omgeving leeg (typ `LEEGMAKEN`). Testmail blijft intern, ook in LIVE.
+
+## Huisstijl v2 (rebrand)
+
+De publieke site staat in huisstijl v2: papierwit, inktzwart, kobaltblauw en de K als venster, met Inter Tight en Geist Mono (zelf gehost). Scout, Admin en Mijn Kopvast gebruiken voorlopig nog de oude huisstijl. De rest van de omzetting staat in [`docs/rebrand/STAPPENPLAN.md`](docs/rebrand/STAPPENPLAN.md); de regels voor Cursor in `.cursor/rules/kopvast-rebrand.mdc`.
+
+SEO en GEO: unieke metadata per pagina, structured data (`src/lib/seo.ts`), veelgestelde vragen (`src/lib/faq.ts`), deelafbeeldingen per pagina, `robots.txt` met AI-crawlers toegestaan, `sitemap.xml` en `/llms.txt`.
 
 ## Lokaal starten
 

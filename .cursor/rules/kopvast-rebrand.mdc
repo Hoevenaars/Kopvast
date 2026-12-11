@@ -1,0 +1,61 @@
+---
+description: Kopvast huisstijl v2 (K-richting). Regels voor de rebrand en wat je niet mag aanraken.
+alwaysApply: true
+---
+
+# Kopvast rebrand: huisstijl v2
+
+Lees eerst `docs/rebrand/BRIEF.md` (merk, toon, copy) en `docs/rebrand/STAPPENPLAN.md` (welke fase, controlepunten).
+Lees `AGENTS.md`: deze Next.js-versie (16) wijkt af van je trainingsdata. Raadpleeg `node_modules/next/dist/docs/` voor je Next-API's gebruikt.
+
+## Verboden terrein (niet wijzigen, tenzij Nick er expliciet om vraagt)
+
+- Kopvast Scout: `src/app/(scout)/**`, `src/components/scout/**`, `src/lib/scout/**`, `src/app/api/scout/**`
+- Routering en beveiliging: `src/proxy.ts`, de `headers()` in `next.config.ts`
+- API en jobs: `src/app/api/**`, `vercel.json`
+- Admin Console: `src/app/(workspace)/admin/**`, `src/components/acquisition/**`
+- Data en logica: `supabase/**`, `src/lib/**` behalve `site.ts`, `faq.ts`, `seo.ts`, `og-image.tsx`, `kv-fonts.ts`
+- De bestaande tokens in `src/app/globals.css` (`ivory`, `ink`, `olive`, `stone`, `copper`, de shadcn-variabelen) en de fonts Outfit en Newsreader in `src/app/layout.tsx`. Scout en Admin gebruiken die.
+
+Twijfel je of een bestand gedeeld wordt met Scout of Admin? Zoek eerst met grep wie het importeert. Gedeeld = niet aanpassen, maar een v2-variant maken.
+
+## Huisstijl v2 gebruiken
+
+- Alles van v2 zit achter de wrapper `.kv-site` met `kvFontClasses` uit `@/lib/kv-fonts`. De marketinglayout heeft die al. Nieuwe layouts (voorstel, Mijn Kopvast) krijgen dezelfde wrapper.
+- Kleuren alleen via de v2-tokens: `kv-papier`, `kv-vlak`, `kv-lijn`, `kv-inkt`, `kv-zacht`, `kv-kobalt`, `kv-kobalt-licht`, `kv-nacht`, `kv-nacht-vlak`, `kv-nacht-lijn`, `kv-nacht-zacht`. Geen losse hexwaarden, geen `ivory`/`ink`/`olive`/`copper` in v2-pagina's.
+- Fonts: `font-kv-sans` (Inter Tight) en `font-kv-mono` (Geist Mono). Geen `font-heading` (Newsreader) in v2.
+- Utilities: `kv-container` (paginabreedte), `kv-display` (grote koppen: gewicht 900, regelhoogte 0.92, letterafstand -0.025em), `kv-label` (mono label in hoofdletters).
+- Knoppen: `KvButtonLink` uit `@/components/kv/button`. Precies één `primary` (kobalt) per scherm, en die leidt altijd naar een gesprek (`cta.project`). Werk bekijken of de websitecheck is `outline`.
+- Hoeken: altijd recht. Geen `rounded-*` in v2, behalve voor statusstippen.
+- Lijnen: een doorlopende lijn `border-t-2 border-kv-inkt` boven elke sectie.
+- De K: `K_PATH` en `K_CLIP_PATH` uit `@/components/kv/k-shape`; het venster is `KWindow`, de codeweergave `KCodeTyping` en `KCodeDrawing`. Teken de K nooit opnieuw na.
+- Motion alleen met de klassen `kv-rise`, `kv-fade`, `kv-window`, `kv-wave`, `kv-draw`, `kv-type`, `kv-blink`. Geen nieuwe animatiebibliotheken, geen videobestanden. `prefers-reduced-motion` wordt al afgehandeld.
+- Beeld: alleen echte foto's van echt werk, of de bestaande Unsplash-beelden voor ontwerpstudies. Nooit gegenereerde mensen. Werk dat geen echte opdracht was, krijgt het label "Ontwerpstudie".
+
+## Copy
+
+- Nederlands, "je", kort en stellig. Geen "vrijblijvend", "als dat past", uitroeptekens of superlatieven zonder bewijs.
+- Vaste merkteksten staan in `site.brand` in `src/lib/site.ts`. Gebruik die, verzin geen varianten.
+- Prijzen altijd uit de catalogus (`products` uit `@/lib/site`), nooit hardcoded. Altijd met "excl. btw".
+- Verzin geen feiten, cijfers, klanten of reviews. Ontbreekt iets: zet een duidelijke placeholder tussen haken, zoals `[NAAM]`.
+
+## SEO en GEO (elke publieke pagina)
+
+- `export const metadata = pageMeta(route, titel, omschrijving)`: unieke titel (max. ~60 tekens) en omschrijving (max. ~155 tekens). Noem de regio Arnhem en Nijmegen waar het logisch is.
+- Precies één `<h1>`, daarna een logische kopvolgorde. Alt-tekst op elk informatief beeld.
+- Structured data via `JsonLd` en de helpers in `@/lib/seo` (`breadcrumbJsonLd`, `serviceJsonLd`, `faqJsonLd`). Alleen feiten die zichtbaar op de pagina staan.
+- Elke publieke pagina met een eigen deelafbeelding: een `opengraph-image.tsx` die `renderOgImage` aanroept.
+- Nieuwe publieke route? Voeg hem toe aan `routes` in `site.ts` (dan staat hij in de sitemap en in `llms.txt`). Privé-route? Voeg hem toe aan `privatePaths` in `src/app/robots.ts`.
+- Geen adres van Kopvast tonen. Telefoon pas als `site.phone` is ingevuld.
+
+## Controle na elke wijziging
+
+```bash
+npx tsc --noEmit
+npm run lint
+npm test
+npm run build
+git diff --stat -- 'src/app/(scout)' src/components/scout src/lib/scout src/proxy.ts src/app/api supabase 'src/app/(workspace)/admin'
+```
+
+De laatste regel moet leeg zijn.

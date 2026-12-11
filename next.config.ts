@@ -48,7 +48,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/kansen", destination: "/websitecheck", permanent: true },
       { source: "/resultaten", destination: "/werk", permanent: true },
-      { source: "/sjablonen", destination: "/marketingmiddelen", permanent: true },
+      { source: "/sjablonen", destination: "/merk", permanent: true },
+      { source: "/marketingmiddelen", destination: "/merk", permanent: true },
       { source: "/merkidentiteit", destination: "/merk", permanent: true },
       { source: "/over-ons", destination: "/over-kopvast", permanent: true },
       { source: "/console", destination: "/klant", permanent: true },
