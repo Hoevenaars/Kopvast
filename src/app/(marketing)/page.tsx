@@ -7,10 +7,10 @@ import { KvButtonLink } from "@/components/kv/button";
 import { KCodeDrawing, KCodeTyping } from "@/components/kv/k-code";
 import { KHeroWindow } from "@/components/kv/k-hero-window";
 import { ScanForm } from "@/components/scan-form";
-import { CaseSummary } from "@/components/work/case-shot";
+import { HomeWork } from "@/components/work/home-work";
 import { homeFaq } from "@/lib/faq";
 import { faqJsonLd, jsonLdGraph, websitePackageJsonLd } from "@/lib/seo";
-import { audiences, cta, includedWebsite, pageMeta, practiceCases, processSteps, products, routes, services, site } from "@/lib/site";
+import { audiences, cta, includedWebsite, pageMeta, processSteps, products, routes, services, site } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta(
   routes.home,
@@ -58,13 +58,7 @@ export default function HomePage() {
 
       {/* Werk */}
       <section id="werk" className="kv-container scroll-mt-28 pt-6 pb-24 md:pb-32" aria-label="Geselecteerd werk">
-        <ul className="grid gap-x-8 gap-y-14 md:grid-cols-2">
-          {practiceCases.map((item) => (
-            <li key={item.slug}>
-              <CaseSummary item={item} />
-            </li>
-          ))}
-        </ul>
+        <HomeWork />
       </section>
 
       {/* Expertise */}
