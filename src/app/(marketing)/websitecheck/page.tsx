@@ -1,28 +1,31 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
 import { ScanForm } from "@/components/scan-form";
-import { pageMeta, routes } from "@/lib/site";
+import { breadcrumbJsonLd, jsonLdGraph } from "@/lib/seo";
+import { pageMeta, routes, site } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta(
   routes.check,
-  "Websitecheck",
-  "Vul je websiteadres in. Je krijgt maximaal drie concrete aandachtspunten, of een duidelijke status als de check niet lukt."
+  "Laat je site keuren",
+  `Vul je websiteadres in. Je krijgt maximaal drie concrete aandachtspunten voor je homepage. Voor ondernemers in de ${site.regionLabel}.`
 );
 
 export default function WebsiteCheckPage() {
   return (
-    <section className="container-page py-16 md:py-24">
-      <div className="mx-auto max-w-3xl text-center">
-        <p className="text-xs tracking-[0.18em] text-olive uppercase">Websitecheck</p>
-        <h1 className="font-heading mt-4 text-4xl leading-tight text-ink md:text-6xl">
-          Benieuwd wat wij zien?
-        </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-olive">
-          Vul je websiteadres in. Je krijgt maximaal drie concrete aandachtspunten, of een duidelijke status als de check niet lukt.
-        </p>
-      </div>
-      <div className="mt-12">
-        <ScanForm />
-      </div>
-    </section>
+    <>
+      <JsonLd data={jsonLdGraph(breadcrumbJsonLd([{ name: "Websitecheck", path: routes.check }]))} />
+      <section className="kv-container py-16 md:py-24">
+        <div className="max-w-3xl">
+          <p className="kv-label text-kv-zacht">Websitecheck</p>
+          <h1 className="kv-display mt-5 text-[2.75rem] md:text-7xl">Laat je site keuren.</h1>
+          <p className="mt-7 max-w-2xl text-lg leading-8 md:text-xl">
+            Vul je websiteadres in. Je krijgt maximaal drie concrete aandachtspunten, of een duidelijke status als de check niet lukt.
+          </p>
+        </div>
+        <div className="mt-12">
+          <ScanForm />
+        </div>
+      </section>
+    </>
   );
 }

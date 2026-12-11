@@ -4,10 +4,10 @@ import {
   ConceptApprovalForm,
   FinalApprovalForm,
   ProductionChangeForm,
-} from "@/components/workspace/production-customer-forms";
-import { PageIntro } from "@/components/workspace/page-frame";
-import { EmptyState } from "@/components/workspace/shell";
-import { StatusBadge, toneForStatus } from "@/components/workspace/status-badge";
+} from "@/components/workspace/klant/production-customer-forms";
+import { PageIntro } from "@/components/workspace/klant/page-intro";
+import { EmptyState } from "@/components/workspace/klant/page-intro";
+import { StatusBadge, toneForStatus } from "@/components/workspace/klant/status-badge";
 import { requireSession } from "@/lib/auth";
 import { changeRequestStatuses, productionStatuses } from "@/lib/production";
 import { labelFor, workspaceRoutes } from "@/lib/product";
@@ -55,13 +55,13 @@ export default async function CustomerApprovalsPage() {
               <article key={production.id} className="space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs tracking-[0.16em] text-olive uppercase">{production.order}</p>
+                    <p className="text-xs tracking-[0.16em] text-kv-zacht uppercase">{production.order}</p>
                     <h2 className="mt-2 text-xl font-semibold">{production.customer}</h2>
                   </div>
                   <StatusBadge label={labelFor(productionStatuses, production.status)} tone={toneForStatus(production.status)} />
                 </div>
                 {production.preview_url ? (
-                  <div className="rounded-2xl border border-ink/10 bg-white p-5">
+                  <div className="border-t-2 border-kv-inkt bg-kv-vlak p-5">
                     <p className="text-xs font-semibold tracking-[0.14em] text-ink/35 uppercase">Concept</p>
                     <a
                       href={production.preview_url}
@@ -77,7 +77,7 @@ export default async function CustomerApprovalsPage() {
                   </div>
                 ) : null}
                 {production.status === "live" ? (
-                  <div className="rounded-2xl border border-ink/10 bg-white p-5">
+                  <div className="border-t-2 border-kv-inkt bg-kv-vlak p-5">
                     <h3 className="text-lg font-semibold">Je website is live</h3>
                     <p className="mt-2 text-sm leading-6 text-ink/50">
                       Live sinds {production.live_at ? new Date(production.live_at).toLocaleString("nl-NL") : "—"}.
@@ -87,10 +87,10 @@ export default async function CustomerApprovalsPage() {
                 {changes.length ? (
                   <ul className="space-y-3">
                     {changes.map((item) => (
-                      <li key={item.id} className="rounded-2xl border border-ink/10 bg-white p-5">
+                      <li key={item.id} className="border-t-2 border-kv-inkt bg-kv-vlak p-5">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <p className="text-xs text-olive">{item.page_section}</p>
+                            <p className="text-xs text-kv-zacht">{item.page_section}</p>
                             <p className="mt-1 text-sm leading-6">{item.body}</p>
                           </div>
                           <StatusBadge label={labelFor(changeRequestStatuses, item.status)} tone={toneForStatus(item.status)} />
@@ -112,7 +112,7 @@ export default async function CustomerApprovalsPage() {
                 ) : null}
                 {needsFinal ? <FinalApprovalForm productionId={production.id} defaultName={defaultName} /> : null}
                 {finalApproval ? (
-                  <div className="rounded-2xl border border-ink/10 bg-white p-5">
+                  <div className="border-t-2 border-kv-inkt bg-kv-vlak p-5">
                     <h3 className="text-lg font-semibold">Definitief akkoord vastgelegd</h3>
                     <p className="mt-2 text-sm leading-6 text-ink/50">
                       {finalApproval.name} · {finalApproval.email} · {new Date(finalApproval.created_at).toLocaleString("nl-NL")}

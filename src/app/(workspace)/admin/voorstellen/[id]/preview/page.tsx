@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProposalDocument } from "@/components/proposal-document";
+import { kvFontClasses } from "@/lib/kv-fonts";
 import { workspaceRoutes } from "@/lib/product";
 import { currentVersionOf, loadProposal } from "@/lib/proposal-ops";
 import { snapshotContent } from "@/lib/proposals";
@@ -41,7 +42,7 @@ export default async function AdminProposalPreviewPage({ params }: { params: Pro
   });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className={`kv-site ${kvFontClasses} mx-auto max-w-3xl space-y-6`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href={`${workspaceRoutes.adminProposals}/${id}`} className="text-sm underline underline-offset-4">
           Terug naar editor

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
 import { AcquisitionConfirm } from "@/components/acquisition-confirm";
 import { AcquisitionStartCopy } from "@/components/acquisition-start-block";
 import { AcquisitionStartForm } from "@/components/acquisition-start-form";
 import { loadTrackedLanding } from "@/lib/acquisition-clicks";
 import { confirmedInterestCopy, parseStartSearchParams } from "@/lib/acquisition-start";
-import { site } from "@/lib/site";
+import { breadcrumbJsonLd, jsonLdGraph } from "@/lib/seo";
+import { routes, site } from "@/lib/site";
 
 const robots: Metadata["robots"] = {
   index: false,
@@ -28,7 +30,7 @@ export async function generateMetadata({
   const params = parseStartSearchParams(raw);
   const who = params.company || params.website;
   return {
-    title: who ? `Interesse voor ${who}` : "Vrijblijvende interesse",
+    title: who ? `Interesse voor ${who}` : "Interesse",
     description: "Bevestig je interesse. Dit is geen opdracht en er staat geen prijs in deze stap.",
     robots,
     alternates: { canonical: `${site.url}/start` },
@@ -60,14 +62,15 @@ export default async function StartPage({
   const copy = landing ? confirmedInterestCopy(landing) : null;
 
   return (
-    <section className="container-page grid gap-12 py-16 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:py-24">
+    <section className="kv-container grid gap-12 py-16 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:py-24">
+      <JsonLd data={jsonLdGraph(breadcrumbJsonLd([{ name: "Start", path: routes.start }]))} />
       {landing && copy ? (
         <div>
-          <p className="text-xs tracking-[0.18em] text-olive uppercase">{copy.eyebrow}</p>
-          <h1 className="font-heading mt-4 text-3xl leading-tight text-ink md:text-5xl">{copy.title}</h1>
-          <p className="mt-5 text-base leading-7 text-olive">{copy.text}</p>
+          <p className="text-xs tracking-[0.18em] text-kv-zacht uppercase">{copy.eyebrow}</p>
+          <h1 className="font-extrabold tracking-[-0.02em] mt-4 text-3xl leading-tight text-kv-inkt md:text-5xl">{copy.title}</h1>
+          <p className="mt-5 text-base leading-7 text-kv-zacht">{copy.text}</p>
           {landing.company ? (
-            <p className="mt-4 text-sm leading-6 text-olive">Dit gaat over {landing.company}. Je gegevens staan al bij ons.</p>
+            <p className="mt-4 text-sm leading-6 text-kv-zacht">Dit gaat over {landing.company}. Je gegevens staan al bij ons.</p>
           ) : null}
         </div>
       ) : (

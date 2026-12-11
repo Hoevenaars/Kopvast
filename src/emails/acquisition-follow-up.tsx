@@ -102,7 +102,7 @@ export function AcquisitionFollowUpEmail({
   choiceAUrl?: string | null;
   choiceBUrl?: string | null;
 }) {
-  const blocks = splitMailParagraphs(body).filter((item) => !/^KOPVAST$/i.test(item) && item !== site.name && item !== site.tagline);
+  const blocks = splitMailParagraphs(body).filter((item) => !/^KOPVAST$/i.test(item) && item !== site.name && item !== site.tagline && item !== site.brand.merkregel);
   const showSignature = !mailHasClosingSignature(body);
 
   return (
@@ -144,7 +144,7 @@ export function AcquisitionFollowUpEmail({
           {showSignature ? (
             <>
               <Text style={styles.signature}>{site.name}</Text>
-              <Text style={styles.tagline}>{site.tagline}</Text>
+              <Text style={styles.tagline}>{site.brand.merkregel}</Text>
             </>
           ) : null}
           <Section style={styles.footer}>

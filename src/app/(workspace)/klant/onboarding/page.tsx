@@ -5,10 +5,10 @@ import {
   saveCustomerOnboardingItem,
   uploadCustomerOnboardingFile,
 } from "@/app/(workspace)/klant/onboarding/actions";
-import { OnboardingChecklist } from "@/components/workspace/onboarding-checklist";
-import { PageIntro } from "@/components/workspace/page-frame";
-import { EmptyState } from "@/components/workspace/shell";
-import { OnboardingProgressCard } from "@/components/workspace/onboarding-progress";
+import { OnboardingChecklist } from "@/components/workspace/klant/onboarding-checklist";
+import { PageIntro } from "@/components/workspace/klant/page-intro";
+import { EmptyState } from "@/components/workspace/klant/page-intro";
+import { OnboardingProgressCard } from "@/components/workspace/klant/onboarding-progress";
 import { requireSession } from "@/lib/auth";
 import { onboardingProgress } from "@/lib/onboarding";
 import { loadOnboardingsForOrganization } from "@/lib/onboarding-store";

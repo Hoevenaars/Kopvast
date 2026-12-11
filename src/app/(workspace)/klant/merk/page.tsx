@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PageIntro } from "@/components/workspace/page-frame";
-import { EmptyState } from "@/components/workspace/shell";
+import { PageIntro } from "@/components/workspace/klant/page-intro";
+import { EmptyState } from "@/components/workspace/klant/page-intro";
 import { requireSession } from "@/lib/auth";
 import { loadCustomerBrand } from "@/lib/customer-brand";
 import { workspaceRoutes } from "@/lib/product";
@@ -24,7 +24,7 @@ export default async function CustomerBrandPage() {
         action={
           <Link
             href={workspaceRoutes.consoleOnboarding}
-            className="inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-4 py-3 text-sm font-semibold text-ivory"
+            className="inline-flex min-h-11 items-center justify-center bg-kv-kobalt px-4 py-3 text-sm font-semibold text-kv-papier"
           >
             Aanpassen in onboarding
           </Link>
@@ -37,7 +37,7 @@ export default async function CustomerBrandPage() {
         />
       ) : (
         <div className="space-y-6">
-          <section className="rounded-2xl border border-ink/10 bg-white p-5">
+          <section className="border-t-2 border-kv-inkt bg-kv-vlak p-5">
             {brand.tagline ? <p className="text-sm text-ink/55">{brand.tagline}</p> : null}
             <dl className="grid gap-4 sm:grid-cols-2">
               <ColorRow label="Primaire kleur" color={brand.primaryColor} />
@@ -49,7 +49,7 @@ export default async function CustomerBrandPage() {
             {brand.notes ? <p className="mt-4 text-sm leading-6 text-ink/60">{brand.notes}</p> : null}
           </section>
           {brand.files.length ? (
-            <ul className="divide-y divide-ink/10 rounded-2xl border border-ink/10 bg-white">
+            <ul className="divide-y divide-ink/10 border-t-2 border-kv-inkt bg-kv-vlak">
               {brand.files.map((file) => (
                 <li key={file.id} className="px-5 py-4 text-sm">
                   <p className="font-medium">{file.name}</p>
@@ -73,7 +73,7 @@ function ColorRow({ label, color }: { label: string; color: string | null }) {
     <div className="grid gap-1 sm:grid-cols-[8rem_1fr] sm:items-center">
       <dt className="text-ink/45">{label}</dt>
       <dd className="flex items-center gap-2 text-sm font-medium">
-        <span className="size-6 rounded-md border border-ink/10" style={{ backgroundColor: color }} />
+        <span className="size-6 border border-ink/10" style={{ backgroundColor: color }} />
         {color}
       </dd>
     </div>

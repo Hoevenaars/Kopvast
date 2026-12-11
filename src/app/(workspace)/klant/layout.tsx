@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { KopvastAppShell } from "@/components/kopvast-app-shell";
+import { KopvastAppShell } from "@/components/workspace/klant/shell";
 import { requireSession } from "@/lib/auth";
 import { workspaceRoutes } from "@/lib/product";
 

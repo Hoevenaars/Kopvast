@@ -176,10 +176,10 @@ test("interne aanvraagmail gebruikt de Kopvast-huisstijl", async () => {
       details: { Merkstatus: "verouderd" },
     })
   );
-  assert.match(html, /KOPVAST/);
-  assert.match(html, /#f3f0e8|#c7663a|rgb\(243,\s*240,\s*232\)/i);
-  assert.match(html, /#c7663a|rgb\(199,\s*102,\s*58\)/i);
-  assert.match(html, /Newsreader|Georgia/);
+  assert.match(html, /Kopvast/);
+  assert.match(html, /#F3F1EC|rgb\(243,\s*241,\s*236\)/i);
+  assert.match(html, /#1C38F9|rgb\(28,\s*56,\s*249\)/i);
+  assert.match(html, /Inter Tight/);
   assert.match(html, /De uitstraling is verouderd of versnipperd/);
   assert.doesNotMatch(html, /<pre/i);
 });
@@ -242,9 +242,9 @@ test("interne domeinmail toont DOMEININTERESSE en bod", () => {
 test("klantbevestiging volgt dezelfde huisstijl", async () => {
   const html = await render(createElement(LeadConfirmationEmail, { name: "Eva Linden", source: "maatwerk" }));
   const copy = confirmationCopy("maatwerk");
-  assert.match(html, /KOPVAST/);
+  assert.match(html, /Kopvast/);
   assert.match(html, /Hallo Eva Linden/);
   assert.match(html, new RegExp(copy.title.replaceAll(".", "\\.")));
-  assert.match(html, /#a64d27|rgb\(166,\s*77,\s*39\)/i);
+  assert.match(html, /#1C38F9|rgb\(28,\s*56,\s*249\)/i);
   assert.doesNotMatch(html, /<pre/i);
 });

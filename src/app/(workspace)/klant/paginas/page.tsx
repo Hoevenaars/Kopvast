@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PageIntro } from "@/components/workspace/page-frame";
-import { EmptyState } from "@/components/workspace/shell";
+import { PageIntro } from "@/components/workspace/klant/page-intro";
+import { EmptyState } from "@/components/workspace/klant/page-intro";
 import { requireSession } from "@/lib/auth";
 import { loadCustomerPages } from "@/lib/customer-brand";
 import { workspaceRoutes } from "@/lib/product";
@@ -23,14 +23,14 @@ export default async function CustomerPagesPage() {
         action={
           <Link
             href={workspaceRoutes.consoleRequests}
-            className="inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-4 py-3 text-sm font-semibold text-ivory"
+            className="inline-flex min-h-11 items-center justify-center bg-kv-kobalt px-4 py-3 text-sm font-semibold text-kv-papier"
           >
             Tekst wijzigen
           </Link>
         }
       />
       {pages.outline ? (
-        <section className="rounded-2xl border border-ink/10 bg-white p-5">
+        <section className="border-t-2 border-kv-inkt bg-kv-vlak p-5">
           <h2 className="font-semibold">Afgesproken pagina&apos;s</h2>
           <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-ink/70">{pages.outline}</p>
           <Link href={workspaceRoutes.consoleOnboarding} className="mt-4 inline-block text-sm underline underline-offset-4">

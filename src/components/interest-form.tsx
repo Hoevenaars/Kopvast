@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { submitAanvraag } from "@/app/(marketing)/aanvraag/actions";
-import { Field, areaClass, fieldClass } from "@/components/form-fields";
+import { Field, areaClass, fieldClass } from "@/components/kv/fields";
 import { interestSubjects } from "@/lib/interest";
 import { timingOptions } from "@/lib/site";
 
@@ -40,10 +40,10 @@ export function InterestForm({
 
   if (state?.ok) {
     return (
-      <div className="rounded-2xl border border-stone/60 bg-[#f7f4ec] p-8" role="status">
-        <CheckCircle2 className="size-8 text-olive" />
-        <h2 className="mt-4 text-3xl text-ink">Vraag ontvangen</h2>
-        <p className="mt-3 max-w-lg text-sm leading-6 text-olive">
+      <div className="border border-kv-lijn bg-[#f7f4ec] p-8" role="status">
+        <CheckCircle2 className="size-8 text-kv-zacht" />
+        <h2 className="mt-4 text-3xl text-kv-inkt">Vraag ontvangen</h2>
+        <p className="mt-3 max-w-lg text-sm leading-6 text-kv-zacht">
           We hebben je vraag ontvangen. Dit is geen opdracht. We nemen contact op via het opgegeven
           e-mailadres om de volgende stap te bespreken.
         </p>
@@ -52,7 +52,7 @@ export function InterestForm({
   }
 
   return (
-    <form action={action} className="space-y-5 rounded-2xl border border-stone/50 bg-white p-6 md:p-8">
+    <form action={action} className="space-y-5 border border-kv-lijn bg-white p-6 md:p-8">
       <input type="hidden" name="source" value={source} />
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <input type="hidden" name="Landing" value={landing} />
@@ -131,11 +131,11 @@ export function InterestForm({
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-12 w-full items-center justify-center rounded-md bg-copper-dark px-5 text-sm text-ivory disabled:opacity-60"
+        className="inline-flex min-h-[52px] w-full items-center justify-center bg-kv-kobalt px-5 text-base font-semibold text-kv-papier disabled:opacity-60"
       >
         {pending ? "Versturen…" : submitLabel}
       </button>
-      <p className="text-xs leading-5 text-olive">
+      <p className="text-xs leading-5 text-kv-zacht">
         We gebruiken deze gegevens alleen om je vraag te behandelen. Een aanvraag is geen toestemming voor
         marketingmail en geen opdracht.
       </p>
