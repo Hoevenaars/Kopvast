@@ -243,47 +243,116 @@ export const propositions = services.map((item) => ({
   cta: "Bekijk de dienst",
 }));
 
-export const conceptCases = [
+export type PracticeCase = {
+  slug: string;
+  name: string;
+  sector: string;
+  title: string;
+  question: string;
+  delivered: string;
+  features: readonly string[];
+  tech: readonly string[];
+  liveUrl: string;
+  note?: string;
+  /** Interne bronverwijzing. Niet op de publieke pagina zetten. */
+  source: string;
+  images: {
+    desktop: string;
+    mobile: string;
+    altDesktop: string;
+    altMobile: string;
+  };
+};
+
+export function casePath(slug: string) {
+  return `${routes.werk}/${slug}`;
+}
+
+export const practiceCases: readonly PracticeCase[] = [
   {
-    slug: "lindenhof",
-    name: "Lindenhof",
-    sector: "Hospitality / locatie",
-    title: "Een locatie die online even sterk oogt als ter plekke.",
-    image: "/images/venue.jpg",
-    imageAlt: "Landhuis aan het water, gebruikt als beeld in de conceptwebsite",
-    problem: "De online uitstraling liep achter op het niveau van de locatie.",
-    approach: "Website + merkstijl + offerte + social uiting.",
-    delivered: ["desktopwebsite", "mobiele website", "merkstijl", "offerte / arrangement", "social uiting"],
-    summary:
-      "Zes kernpagina’s, een herkenbare merkstijl en middelen waarmee de locatie een aanvraag kan ontvangen zonder versnipperde kanalen.",
+    slug: "kerklicht",
+    name: "Kerklicht",
+    sector: "Cultuur, evenementen en ticketverkoop",
+    title: "Van concertconcept tot eigen ticketplatform.",
+    question:
+      "Ontwikkel een eigen premium concertmerk rondom kaarslichtconcerten in het historische Kerkje van Persingen en maak directe online ticketverkoop mogelijk.",
+    delivered:
+      "Een eigen merkidentiteit, website, visuele campagnes en videoproducties, gekoppeld aan een ticketplatform met interactieve stoelplattegrond, online betalingen, QR-toegangscontrole en beheeromgeving.",
+    features: ["Merkidentiteit en website", "Ticketplatform", "Interactieve stoelplattegrond", "Online betalingen", "QR-toegangscontrole", "Beheeromgeving"],
+    tech: ["Astro", "Vercel", "Supabase", "Mollie", "Resend"],
+    liveUrl: "https://www.kerklicht.nl",
+    note: "Kerklicht is een zelfstandig merk. Geen Lumos en geen Candlelight.",
+    source: "Hoevenaars/kerklicht.nl",
+    images: {
+      desktop: "/images/cases/kerklicht/desktop.png",
+      mobile: "/images/cases/kerklicht/mobile.png",
+      altDesktop: "Homepage van Kerklicht op een desktopscherm",
+      altMobile: "Homepage van Kerklicht op een telefoon",
+    },
   },
   {
-    slug: "ardea",
-    name: "Ardea",
-    sector: "Zakelijke dienstverlening",
-    title: "Eén lijn voor website, presentatie en dagelijkse middelen.",
-    image: "/images/evening.jpg",
-    imageAlt: "Moderne bedrijfswoning in avondlicht, gebruikt als beeld in de conceptcase",
-    problem: "Website, presentatie en LinkedIn spraken drie verschillende talen.",
-    approach: "Website + presentatie + social format + e-mailhandtekening.",
-    delivered: ["website", "presentatie", "LinkedIn / social format", "e-mailhandtekening"],
-    summary:
-      "Een zakelijke site die de expertise helder maakt, met middelen die het team dagelijks kan gebruiken.",
+    slug: "kerkje-van-persingen",
+    name: "Kerkje van Persingen",
+    sector: "Cultuur, monumenten en verhuur",
+    title: "Van historisch monument tot digitaal verhuurproces.",
+    question: "Moderniseer de digitale presentatie van het historische kerkje en digitaliseer het verhuurproces, van aanvraag tot financieel beheer.",
+    delivered:
+      "Een nieuwe website met activiteitenagenda en reserveringsaanvraag, gekoppeld aan een beheeromgeving voor bestuursbesluiten, verhuurcontracten, facturatie, betalingen en geautomatiseerde communicatie.",
+    features: ["Website", "Activiteitenagenda", "Reserveringsaanvraag", "Beheer van contracten, facturen en betalingen", "Geautomatiseerde communicatie"],
+    tech: ["Astro", "Vercel", "Supabase", "Mollie", "Resend"],
+    liveUrl: "https://kerkjepersingen.nl",
+    source: "Hoevenaars/KerkjevanPersingen",
+    images: {
+      desktop: "/images/cases/kerkje-van-persingen/desktop.png",
+      mobile: "/images/cases/kerkje-van-persingen/mobile.png",
+      altDesktop: "Homepage van Kerkje van Persingen op een desktopscherm",
+      altMobile: "Homepage van Kerkje van Persingen op een telefoon",
+    },
   },
   {
-    slug: "nora",
-    name: "NORA",
-    sector: "Consumentenmerk / lifestyle",
-    title: "Een merkrefresh die je ook echt kunt inzetten.",
-    image: "/images/house.jpg",
-    imageAlt: "Licht landhuis in het groen, gebruikt als beeld in de lifestyle-conceptcase",
-    problem: "De uitstraling was herkenbaar, maar versnipperd en niet meer passend.",
-    approach: "Merkrefresh + website + flyer + social formats.",
-    delivered: ["merkrefresh", "website", "flyer", "social formats"],
-    summary:
-      "Wat herkenbaar was bleef staan. Kleur, typografie en middelen werden aangescherpt tot één bruikbare lijn.",
+    slug: "buitengast",
+    name: "Buitengast",
+    sector: "Recreatie, hospitality en camping",
+    title: "Van campingwebsite tot geïntegreerd reserveringssysteem.",
+    question: "Geef de Vierdaagsecamping een sterke online presentatie en maak reserveringen, beschikbaarheid en het dagelijkse beheer vanuit één systeem hanteerbaar.",
+    delivered:
+      "Een nieuwe website met een geïntegreerde boekingsflow, tarieven, interactieve plattegrond, online betalingen, bevestigingsmails en een eigen operationele beheeromgeving.",
+    features: ["Website", "Boekingsflow", "Tarieven", "Interactieve plattegrond", "Online betalingen", "Bevestigingsmails", "Beheeromgeving"],
+    tech: ["Next.js", "Vercel", "Supabase", "Mollie", "Resend"],
+    liveUrl: "https://www.buitengast.nl/nl",
+    source: "Hoevenaars/Buitengast-Site",
+    images: {
+      desktop: "/images/cases/buitengast/desktop.png",
+      mobile: "/images/cases/buitengast/mobile.png",
+      altDesktop: "Homepage van Buitengast op een desktopscherm",
+      altMobile: "Homepage van Buitengast op een telefoon",
+    },
   },
-] as const;
+  {
+    slug: "vierdaagse-logeren",
+    name: "Vierdaagse Logeren",
+    sector: "Toerisme, verblijf en platformontwikkeling",
+    title: "Van zoekvraag naar een eigen leadplatform.",
+    question: "Ontwikkel een onafhankelijk platform dat Vierdaagselopers helpt een slaapplaats te vinden en hun vraag verbindt met accommodatieaanbieders.",
+    delivered:
+      "Een nieuw digitaal merk en meertalige leadgeneratiewebsite met aanmeld- en partnerformulieren, toestemmingsbeheer, database en e-mailintegratie, gebouwd met een SEO- en GEO-gerichte websitestructuur.",
+    features: ["Meertalige website", "Aanmeldformulier voor lopers", "Partnerformulier", "Toestemmingsbeheer", "Database en e-mail"],
+    tech: ["Astro", "Vercel", "Supabase", "Resend"],
+    liveUrl: "https://www.vierdaagselogeren.nl/",
+    note: "Onafhankelijk leadplatform. Geen officieel platform van de Nijmeegse Vierdaagse. Geen online boekingsgarantie.",
+    source: "Hoevenaars/Vierdaagse-logeren",
+    images: {
+      desktop: "/images/cases/vierdaagse-logeren/desktop.png",
+      mobile: "/images/cases/vierdaagse-logeren/mobile.png",
+      altDesktop: "Homepage van Vierdaagse Logeren op een desktopscherm",
+      altMobile: "Homepage van Vierdaagse Logeren op een telefoon",
+    },
+  },
+];
+
+export function practiceCase(slug: string) {
+  return practiceCases.find((item) => item.slug === slug);
+}
 
 export const websitePages = [
   "Home",

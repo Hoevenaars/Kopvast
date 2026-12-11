@@ -7,22 +7,16 @@ import { KvButtonLink } from "@/components/kv/button";
 import { KCodeDrawing, KCodeTyping } from "@/components/kv/k-code";
 import { KHeroWindow } from "@/components/kv/k-hero-window";
 import { ScanForm } from "@/components/scan-form";
-import { ArdeaDesktop, LindenhofDesktop, NoraDesktop } from "@/components/work/concept-mocks";
+import { CaseSummary } from "@/components/work/case-shot";
 import { homeFaq } from "@/lib/faq";
 import { faqJsonLd, jsonLdGraph, websitePackageJsonLd } from "@/lib/seo";
-import { audiences, conceptCases, cta, includedWebsite, pageMeta, processSteps, products, routes, services, site } from "@/lib/site";
+import { audiences, cta, includedWebsite, pageMeta, practiceCases, processSteps, products, routes, services, site } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta(
   routes.home,
   `Merk en website laten maken in Arnhem en Nijmegen`,
   `Merk, website en de techniek erachter voor ondernemers in de ${site.regionLabel}. Vast websitepakket voor ${products.website.price} excl. btw, of maatwerk.`
 );
-
-const work = [
-  { slug: "lindenhof", frame: LindenhofDesktop },
-  { slug: "ardea", frame: ArdeaDesktop },
-  { slug: "nora", frame: NoraDesktop },
-] as const;
 
 export default function HomePage() {
   return (
@@ -64,25 +58,12 @@ export default function HomePage() {
 
       {/* Werk */}
       <section id="werk" className="kv-container scroll-mt-28 pt-6 pb-24 md:pb-32" aria-label="Geselecteerd werk">
-        <ul className="grid gap-x-8 gap-y-14 md:grid-cols-2 xl:grid-cols-3">
-          {work.map(({ slug, frame: Frame }) => {
-            const item = conceptCases.find((entry) => entry.slug === slug);
-            if (!item) return null;
-            return (
-              <li key={slug}>
-                <Link href={`${routes.werk}#${slug}`} className="group flex flex-col gap-4">
-                  <div className="bg-kv-vlak p-4 transition-transform duration-300 group-hover:-translate-y-1 md:p-6">
-                    <Frame compact />
-                  </div>
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h2 className="text-3xl font-extrabold tracking-[-0.02em]">{item.name}</h2>
-                    <span className="kv-label text-kv-zacht">Ontwerpstudie</span>
-                  </div>
-                  <p className="text-lg leading-7 text-kv-zacht">{item.title}</p>
-                </Link>
-              </li>
-            );
-          })}
+        <ul className="grid gap-x-8 gap-y-14 md:grid-cols-2">
+          {practiceCases.map((item) => (
+            <li key={item.slug}>
+              <CaseSummary item={item} />
+            </li>
+          ))}
         </ul>
       </section>
 

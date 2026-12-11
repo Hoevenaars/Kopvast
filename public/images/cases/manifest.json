@@ -1,0 +1,133 @@
+{
+  "montageTodo": "TODO: de bewerkbare merkfilm staat niet in deze repository. Gebruik deze opnames voor de montage. Er is geen filmexport bijgewerkt.",
+  "shots": [
+    {
+      "slug": "kerklicht",
+      "view": "desktop",
+      "url": "https://www.kerklicht.nl",
+      "finalUrl": "https://www.kerklicht.nl/",
+      "status": 200,
+      "title": "Kaarslichtconcerten bij Nijmegen | Kerklicht 2027",
+      "file": "public/images/cases/kerklicht/desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      },
+      "capturedAt": "2026-12-11T10:27:46.394Z",
+      "ok": true
+    },
+    {
+      "slug": "kerklicht",
+      "view": "mobile",
+      "url": "https://www.kerklicht.nl",
+      "finalUrl": "https://www.kerklicht.nl/",
+      "status": 200,
+      "title": "Kaarslichtconcerten bij Nijmegen | Kerklicht 2027",
+      "file": "public/images/cases/kerklicht/mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      },
+      "capturedAt": "2026-12-11T10:27:49.577Z",
+      "ok": true
+    },
+    {
+      "slug": "kerkje-van-persingen",
+      "view": "desktop",
+      "url": "https://kerkjepersingen.nl",
+      "finalUrl": "https://kerkjepersingen.nl/",
+      "status": 200,
+      "title": "Kerkje van Persingen",
+      "file": "public/images/cases/kerkje-van-persingen/desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      },
+      "capturedAt": "2026-12-11T10:27:52.123Z",
+      "ok": true
+    },
+    {
+      "slug": "kerkje-van-persingen",
+      "view": "mobile",
+      "url": "https://kerkjepersingen.nl",
+      "finalUrl": "https://kerkjepersingen.nl/",
+      "status": 200,
+      "title": "Kerkje van Persingen",
+      "file": "public/images/cases/kerkje-van-persingen/mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      },
+      "capturedAt": "2026-12-11T10:27:54.560Z",
+      "ok": true
+    },
+    {
+      "slug": "buitengast",
+      "view": "desktop",
+      "url": "https://www.buitengast.nl/nl",
+      "finalUrl": "https://www.buitengast.nl/nl",
+      "status": 200,
+      "title": "Vierdaagse Camping Nijmegen 2027 | Buitengast",
+      "file": "public/images/cases/buitengast/desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      },
+      "capturedAt": "2026-12-11T10:27:57.233Z",
+      "ok": true
+    },
+    {
+      "slug": "buitengast",
+      "view": "mobile",
+      "url": "https://www.buitengast.nl/nl",
+      "finalUrl": "https://www.buitengast.nl/nl",
+      "status": 200,
+      "title": "Vierdaagse Camping Nijmegen 2027 | Buitengast",
+      "file": "public/images/cases/buitengast/mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      },
+      "capturedAt": "2026-12-11T10:27:59.856Z",
+      "ok": true
+    },
+    {
+      "slug": "vierdaagse-logeren",
+      "view": "desktop",
+      "url": "https://www.vierdaagselogeren.nl/",
+      "finalUrl": "https://www.vierdaagselogeren.nl/",
+      "status": 200,
+      "title": "Vierdaagse Logeren | Slaapplaats Nijmegen 2027",
+      "file": "public/images/cases/vierdaagse-logeren/desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      },
+      "capturedAt": "2026-12-11T10:28:01.926Z",
+      "ok": true
+    },
+    {
+      "slug": "vierdaagse-logeren",
+      "view": "mobile",
+      "url": "https://www.vierdaagselogeren.nl/",
+      "finalUrl": "https://www.vierdaagselogeren.nl/",
+      "status": 200,
+      "title": "Vierdaagse Logeren | Slaapplaats Nijmegen 2027",
+      "file": "public/images/cases/vierdaagse-logeren/mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      },
+      "capturedAt": "2026-12-11T10:28:03.782Z",
+      "ok": true
+    }
+  ]
+}

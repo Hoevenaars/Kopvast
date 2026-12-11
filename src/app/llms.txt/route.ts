@@ -1,5 +1,5 @@
 import { homeFaq } from "@/lib/faq";
-import { conceptCases, excludedWebsite, includedWebsite, processSteps, products, routes, services, site } from "@/lib/site";
+import { casePath, excludedWebsite, includedWebsite, practiceCases, processSteps, products, routes, services, site } from "@/lib/site";
 
 /**
  * /llms.txt: een vaste, feitelijke samenvatting voor AI-zoekmachines (GEO).
@@ -33,7 +33,10 @@ export function GET() {
     "## Veelgestelde vragen",
     ...homeFaq.flatMap((item) => [`### ${item.question}`, item.answer, ""]),
     "## Werk",
-    `Ontwerpstudies (geen klantresultaten): ${conceptCases.map((item) => item.name).join(", ")}. Overzicht: ${url(routes.werk)}`,
+    ...practiceCases.map(
+      (item) => `- [${item.name}](${url(casePath(item.slug))}): ${item.title} Live: ${item.liveUrl}`
+    ),
+    `- Overzicht: ${url(routes.werk)}`,
     "",
     "## Belangrijke pagina's",
     `- [Websitecheck](${url(routes.check)}): gratis check van de openbare homepage, maximaal drie aandachtspunten.`,
