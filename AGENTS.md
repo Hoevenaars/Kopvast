@@ -7,3 +7,13 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# Kopvast rebrand (huisstijl v2)
+
+De publieke site wordt omgezet naar huisstijl v2 (K-richting). Lees vóór elke wijziging aan de site, voorstellen, e-mails of Mijn Kopvast:
+
+- `.cursor/rules/kopvast-rebrand.mdc`: wat wel en niet mag, en de controle na elke wijziging
+- `docs/rebrand/BRIEF.md`: merk, toon en copy
+- `docs/rebrand/STAPPENPLAN.md`: de fases en controlepunten
+
+Kopvast Scout, de Admin Console, de API en de database vallen buiten de rebrand.

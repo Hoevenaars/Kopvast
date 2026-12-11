@@ -159,3 +159,126 @@
     padding-inline: 2rem;
   }
 }
+
+/*
+ * Kopvast huisstijl v2 (K-richting).
+ * Alleen voor de publieke site en de klantgerichte onderdelen die zijn omgezet.
+ * Raak de tokens hierboven (ivory, ink, olive, stone, copper) niet aan:
+ * Kopvast Scout, de Admin Console en Mijn Kopvast gebruiken die nog.
+ */
+@theme {
+  --color-kv-papier: #f3f1ec;
+  --color-kv-vlak: #ebe8e2;
+  --color-kv-lijn: #d6d2ca;
+  --color-kv-inkt: #0b0b0c;
+  --color-kv-zacht: #55565d;
+  --color-kv-kobalt: #1c38f9;
+  --color-kv-kobalt-licht: #7d8cff;
+  --color-kv-nacht: #0b0c10;
+  --color-kv-nacht-vlak: #15171d;
+  --color-kv-nacht-lijn: #2a2d36;
+  --color-kv-nacht-zacht: #9aa0ac;
+  --font-kv-sans: var(--font-kv-inter-tight), "Helvetica Neue", Arial, sans-serif;
+  --font-kv-mono: var(--font-kv-geist-mono), ui-monospace, monospace;
+  --ease-kv: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  .kv-site {
+    /* De next/font-variabelen staan op dit element; daarom hier opnieuw koppelen (op :root bestaan ze niet). */
+    --font-kv-sans: var(--font-kv-inter-tight), "Helvetica Neue", Arial, sans-serif;
+    --font-kv-mono: var(--font-kv-geist-mono), ui-monospace, monospace;
+    font-family: var(--font-kv-sans);
+    background: var(--color-kv-papier);
+    color: var(--color-kv-inkt);
+  }
+
+  .kv-site :where(h1, h2, h3) {
+    font-family: var(--font-kv-sans);
+  }
+
+  .kv-site :where(a, button, input, textarea, select):focus-visible {
+    outline: 2px solid var(--color-kv-kobalt);
+    outline-offset: 3px;
+  }
+}
+
+@utility kv-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 90rem;
+  padding-inline: 1.5rem;
+
+  @media (min-width: 768px) {
+    padding-inline: 2.5rem;
+  }
+}
+
+@utility kv-display {
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+}
+
+@utility kv-label {
+  font-family: var(--font-kv-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@keyframes kv-rise {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+
+@keyframes kv-fade {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes kv-window {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes kv-wave {
+  0%, 100% { transform: translateY(-2.2px); }
+  50% { transform: translateY(2.2px); }
+}
+
+@keyframes kv-draw {
+  0% { stroke-dashoffset: 1; }
+  40%, 85% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1; }
+}
+
+@keyframes kv-type {
+  0% { clip-path: inset(0 100% 0 0); }
+  14%, 80% { clip-path: inset(0 0 0 0); }
+  92%, 100% { clip-path: inset(0 100% 0 0); }
+}
+
+@keyframes kv-blink {
+  50% { opacity: 0; }
+}
+
+@layer components {
+  .kv-rise { animation: kv-rise 1s var(--ease-kv) both; }
+  .kv-fade { animation: kv-fade 0.9s var(--ease-kv) both; }
+  .kv-window { animation: kv-window 1.2s var(--ease-kv) 0.3s both; }
+  .kv-wave { animation: kv-wave 4.5s ease-in-out infinite; }
+  .kv-draw { stroke-dasharray: 1; animation: kv-draw 7s cubic-bezier(0.65, 0, 0.35, 1) infinite both; }
+  .kv-type { animation: kv-type 9s steps(26) infinite both; }
+  .kv-blink { animation: kv-blink 1s steps(1) infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kv-site *,
+  .kv-site *::before,
+  .kv-site *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

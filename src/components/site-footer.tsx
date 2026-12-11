@@ -1,81 +1,83 @@
+import Image from "next/image";
 import Link from "next/link";
-import { routes, site } from "@/lib/site";
+import { cta, routes, services, site } from "@/lib/site";
 
 const columns = [
   {
-    title: "Diensten",
-    intro: true,
+    title: "Expertise",
     links: [
-      { href: routes.websites, label: "Websites" },
-      { href: routes.merk, label: "Merk & ontwerp" },
-      { href: routes.marketing, label: "Marketing & activatie" },
-      { href: routes.automatisering, label: "Automatisering & AI" },
+      ...services.map((service) => ({ href: service.href, label: service.title })),
+      { href: `${routes.websites}#pakket`, label: "Websitepakket" },
       { href: `${routes.websites}#hosting`, label: "Hosting en beheer" },
     ],
   },
   {
     title: "Beginnen",
     links: [
-      { href: routes.contact, label: "Bespreek je idee" },
+      { href: cta.project.href, label: cta.project.label },
       { href: routes.check, label: "Websitecheck" },
       { href: routes.maatwerk, label: "Specifieke vraag" },
       { href: routes.werkwijze, label: "Werkwijze" },
     ],
   },
   {
-    title: "Over",
+    title: "Kopvast",
     links: [
-      { href: routes.over, label: "Over Kopvast" },
       { href: routes.werk, label: "Werk" },
+      { href: routes.over, label: "Over Kopvast" },
       { href: routes.contact, label: "Contact" },
       { href: "/inloggen", label: "Inloggen" },
     ],
   },
-  {
-    title: "Juridisch",
-    links: [
-      { href: routes.privacy, label: "Privacy" },
-      { href: routes.voorwaarden, label: "Voorwaarden" },
-      { href: routes.cookies, label: "Cookies" },
-    ],
-  },
 ];
 
+/** Footer huisstijl v2. Alleen gebruiken binnen een `.kv-site`-wrapper. */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-stone/40 bg-ivory">
-      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-        {columns.map((column) => (
-          <div key={column.title}>
-            <p className="text-xs tracking-[0.16em] text-stone uppercase">{column.title}</p>
-            {"intro" in column && column.intro ? (
-              <p className="mt-3 text-sm leading-6 text-olive">{site.tagline}</p>
-            ) : null}
-            <ul className="mt-4 space-y-2">
-              {column.links.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="text-sm text-ink/80 hover:text-ink">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {"intro" in column && column.intro ? (
-              <p className="mt-5 text-sm text-olive">
-                <a className="underline-offset-4 hover:underline" href={`mailto:${site.email}`}>
-                  {site.email}
-                </a>
-              </p>
-            ) : null}
+    <footer className="bg-kv-papier">
+      <div className="kv-container pt-14 pb-10">
+        <div className="flex flex-wrap justify-between gap-12 border-t-2 border-kv-inkt pt-12">
+          <div className="max-w-xs">
+            <Image
+              src="/images/brand/kopvast-woordmerk-inkt.svg"
+              alt={site.name}
+              width={215}
+              height={32}
+              unoptimized
+              className="h-7 w-auto"
+            />
+            <p className="mt-5 text-[0.9375rem] leading-6 text-kv-zacht">{site.brand.merkregel}</p>
+            <p className="mt-2 text-[0.9375rem] leading-6 text-kv-zacht">Voor ondernemers in de {site.regionLabel}.</p>
+            <p className="mt-5 text-[0.9375rem]">
+              <a className="font-semibold text-kv-kobalt underline decoration-2 underline-offset-4" href={`mailto:${site.email}`}>
+                {site.email}
+              </a>
+            </p>
           </div>
-        ))}
-      </div>
-      <div className="border-t border-stone/40">
-        <div className="container-page flex flex-col gap-2 py-5 text-xs text-olive sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            {site.name} — {site.tagline}
+          <div className="flex flex-wrap gap-x-16 gap-y-10">
+            {columns.map((column) => (
+              <div key={column.title}>
+                <p className="kv-label text-kv-zacht">{column.title}</p>
+                <ul className="mt-4 space-y-2.5">
+                  {column.links.map((link) => (
+                    <li key={link.href}>
+                      <Link href={link.href} className="text-base text-kv-inkt underline-offset-4 hover:underline">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="mt-14 flex flex-col gap-3 border-t-2 border-kv-inkt pt-5 text-sm text-kv-zacht sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} {site.name}. Alle bedragen exclusief btw.</p>
+          <p className="flex gap-6">
+            <Link href={routes.privacy} className="hover:underline">Privacy</Link>
+            <Link href={routes.voorwaarden} className="hover:underline">Voorwaarden</Link>
+            <Link href={routes.cookies} className="hover:underline">Cookies</Link>
           </p>
-          <p>Alle bedragen exclusief btw.</p>
         </div>
       </div>
     </footer>

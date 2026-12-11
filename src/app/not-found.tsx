@@ -1,29 +1,29 @@
-import Link from "next/link";
-import { ButtonLink } from "@/components/button-link";
+import { KvButtonLink } from "@/components/kv/button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { kvFontClasses } from "@/lib/kv-fonts";
 import { routes } from "@/lib/site";
 
 export default function NotFound() {
   return (
-    <>
+    <div className={`kv-site ${kvFontClasses} flex min-h-full flex-1 flex-col`}>
       <SiteHeader />
       <main id="inhoud" className="flex-1">
-        <section className="container-page py-24 text-center">
-          <p className="text-xs tracking-[0.18em] text-olive uppercase">404</p>
-          <h1 className="font-heading mt-4 text-4xl text-ink">Deze pagina bestaat niet</h1>
-          <p className="mx-auto mt-4 max-w-md text-olive">
+        <section className="kv-container py-24 md:py-32">
+          <p className="kv-label text-kv-zacht">404</p>
+          <h1 className="kv-display mt-5 max-w-3xl text-5xl md:text-7xl">Deze pagina bestaat niet.</h1>
+          <p className="mt-6 max-w-md text-lg leading-8 text-kv-zacht">
             De link is kapot of de pagina is verplaatst. Ga terug naar home of bekijk het websitepakket.
           </p>
-          <div className="mt-8 flex justify-center gap-3">
-            <ButtonLink href={routes.home}>Naar home</ButtonLink>
-            <Link href={routes.websites} className="inline-flex h-11 items-center border-b border-ink text-sm">
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <KvButtonLink href={routes.home}>Naar home</KvButtonLink>
+            <KvButtonLink href={`${routes.websites}#pakket`} variant="outline" arrow="none">
               Websitepakket
-            </Link>
+            </KvButtonLink>
           </div>
         </section>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

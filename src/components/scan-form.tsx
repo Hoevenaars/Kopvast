@@ -11,7 +11,14 @@ import { cn } from "@/lib/utils";
 const fieldClass =
   "h-12 w-full min-w-0 rounded-md border border-stone bg-ivory px-4 text-base text-ink outline-none placeholder:text-olive/70 focus-visible:border-copper focus-visible:ring-3 focus-visible:ring-copper/30";
 
-export function ScanForm({ compact = false }: { compact?: boolean }) {
+const kvFieldClass =
+  "h-[60px] w-full min-w-0 border-2 border-kv-inkt bg-kv-papier px-5 text-lg text-kv-inkt outline-none placeholder:text-kv-zacht focus-visible:border-kv-kobalt";
+const kvButtonClass =
+  "inline-flex h-[60px] shrink-0 items-center justify-center gap-2.5 bg-kv-kobalt px-7 text-lg font-semibold text-kv-papier transition-colors hover:bg-[#1630d6] disabled:opacity-60";
+
+/** `look="kv"` gebruikt huisstijl v2 voor het formulier zelf; de resultaten volgen in fase 1 van het stappenplan. */
+export function ScanForm({ compact = false, look = "classic" }: { compact?: boolean; look?: "classic" | "kv" }) {
+  const kv = look === "kv";
   const [result, action, pending] = useActionState(runScan, null);
 
   return (
@@ -28,20 +35,20 @@ export function ScanForm({ compact = false }: { compact?: boolean }) {
           autoComplete="url"
           required
           placeholder="jouwbedrijf.nl"
-          className={fieldClass}
+          className={kv ? kvFieldClass : fieldClass}
           defaultValue={result && "url" in result ? result.url.replace(/^https?:\/\//, "") : ""}
         />
         <button
           type="submit"
           disabled={pending}
-          className={cn(buttonVariants({ variant: "copper", size: "lg" }), "h-12 shrink-0")}
+          className={kv ? kvButtonClass : cn(buttonVariants({ variant: "copper", size: "lg" }), "h-12 shrink-0")}
         >
           {pending ? <LoaderCircle className="animate-spin" /> : null}
           {pending ? "Even kijken" : "Doe de websitecheck"}
           {pending ? null : <ArrowRight data-icon="inline-end" />}
         </button>
       </form>
-      <p className="mt-3 text-sm text-olive">
+      <p className={kv ? "mt-3 text-[0.9375rem] text-kv-zacht" : "mt-3 text-sm text-olive"}>
         We kijken alleen naar de openbare homepage. Geen oordeel over je bedrijf, geen automatische
         opvolgmail.
       </p>
