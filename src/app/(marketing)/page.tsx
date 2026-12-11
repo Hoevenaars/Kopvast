@@ -57,7 +57,7 @@ export default function HomePage() {
       </section>
 
       {/* Werk */}
-      <section id="werk" className="kv-container scroll-mt-28 pt-6 pb-24 md:pb-32" aria-label="Geselecteerd werk">
+      <section id="werk" className="scroll-mt-[4.5rem] pb-24 md:scroll-mt-[5.5rem] md:pb-32">
         <HomeWork />
       </section>
 
