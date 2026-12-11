@@ -5,9 +5,9 @@ import { HostingOverview } from "@/components/hosting-overview";
 import { KvButtonLink } from "@/components/kv/button";
 import { PageHero } from "@/components/page-hero";
 import { WebsitePackage } from "@/components/website-package";
-import { LindenhofDesktop, LindenhofMobile } from "@/components/work/concept-mocks";
+import { CaseSummary } from "@/components/work/case-shot";
 import { breadcrumbJsonLd, faqJsonLd, jsonLdGraph, serviceJsonLd } from "@/lib/seo";
-import { conceptCases, cta, includedWebsite, pageMeta, products, routes, site } from "@/lib/site";
+import { cta, includedWebsite, pageMeta, practiceCases, products, routes, site } from "@/lib/site";
 import type { FaqItem } from "@/lib/faq";
 
 const intro = `Bezoekers zien wie je bent en wat je doet. Contact opnemen is meteen duidelijk. Vast pakket of maatwerk, in eigen code, voor ondernemers in de ${site.regionLabel}.`;
@@ -54,8 +54,6 @@ const faqs: FaqItem[] = [
   },
 ];
 
-const study = conceptCases.find((item) => item.slug === "lindenhof");
-
 export default function WebsitesPage() {
   return (
     <>
@@ -95,23 +93,19 @@ export default function WebsitesPage() {
         </ul>
       </section>
 
-      {study ? (
-        <section className="kv-container pb-24 md:pb-32">
-          <div className="flex flex-wrap items-end justify-between gap-6 border-t-2 border-kv-inkt pt-6">
-            <h2 className="kv-display max-w-4xl text-[2.5rem] md:text-6xl">{study.title}</h2>
-            <p className="kv-label text-kv-zacht">Ontwerpstudie</p>
-          </div>
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-kv-zacht">{study.summary}</p>
-          <div className="mt-10 grid items-end gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(16rem,0.7fr)]">
-            <div className="bg-kv-vlak p-4 md:p-6">
-              <LindenhofDesktop />
-            </div>
-            <div className="max-w-xs bg-kv-vlak p-4 md:p-6">
-              <LindenhofMobile />
-            </div>
-          </div>
-        </section>
-      ) : null}
+      <section className="kv-container pb-24 md:pb-32">
+        <div className="border-t-2 border-kv-inkt pt-6">
+          <h2 className="kv-display max-w-4xl text-[2.5rem] md:text-6xl">Vier gerealiseerde websites.</h2>
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-kv-zacht">{site.brand.merkregel}</p>
+        </div>
+        <ul className="mt-12 grid gap-x-8 gap-y-14 md:grid-cols-2">
+          {practiceCases.map((item) => (
+            <li key={item.slug}>
+              <CaseSummary item={item} />
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <WebsitePackage />
       <HostingOverview />

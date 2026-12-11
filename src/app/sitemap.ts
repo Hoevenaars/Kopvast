@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { routes, site } from "@/lib/site";
+import { casePath, practiceCases, routes, site } from "@/lib/site";
 
 /** Alleen publieke, indexeerbare pagina's. Privé-routes staan ook in robots.ts op disallow. */
 const priorities: Partial<Record<string, number>> = {
@@ -21,12 +21,19 @@ const priorities: Partial<Record<string, number>> = {
 export default function sitemap(): MetadataRoute.Sitemap {
   const hidden = new Set<string>([routes.start, routes.aanvraag]);
   const lastModified = new Date();
-  return Object.values(routes)
+  const pages = Object.values(routes)
     .filter((path) => !hidden.has(path))
     .map((path) => ({
       url: `${site.url}${path === "/" ? "" : path}`,
       lastModified,
-      changeFrequency: path === "/" ? "weekly" : "monthly",
+      changeFrequency: path === "/" ? "weekly" as const : "monthly" as const,
       priority: priorities[path] ?? 0.5,
     }));
+  const cases = practiceCases.map((item) => ({
+    url: `${site.url}${casePath(item.slug)}`,
+    lastModified,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+  return [...pages, ...cases];
 }

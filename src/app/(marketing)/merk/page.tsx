@@ -3,18 +3,9 @@ import { JsonLd } from "@/components/json-ld";
 import { CtaBand } from "@/components/cta-band";
 import { KvButtonLink } from "@/components/kv/button";
 import { PageHero } from "@/components/page-hero";
-import {
-  BrandRefreshCard,
-  FlyerCard,
-  NoraDesktop,
-  PresentationCard,
-  QuoteCard,
-  SignatureCard,
-  SocialCard,
-} from "@/components/work/concept-mocks";
-import { ConceptLabel } from "@/components/work/frames";
+import { CaseShot } from "@/components/work/case-shot";
 import { breadcrumbJsonLd, jsonLdGraph, serviceJsonLd } from "@/lib/seo";
-import { cta, merkRefreshItems, pageMeta, products, routes, site } from "@/lib/site";
+import { casePath, cta, merkRefreshItems, pageMeta, practiceCase, products, routes, site } from "@/lib/site";
 
 const intro = `Logo, huisstijl, toon en de middelen die je dagelijks gebruikt. Voor ondernemers in de ${site.regionLabel}. Een bestaande stijl aanscherpen is iets anders dan een nieuwe identiteit.`;
 
@@ -62,14 +53,16 @@ export default function MerkPage() {
 
       <section className="kv-container pb-24 md:pb-32">
         <div className="grid items-end gap-10 border-t-2 border-kv-inkt pt-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="bg-kv-vlak p-4 md:p-6">
-            <NoraDesktop />
-          </div>
+          {practiceCase("kerklicht") ? (
+            <a href={casePath("kerklicht")}>
+              <CaseShot item={practiceCase("kerklicht")!} priority />
+            </a>
+          ) : null}
           <div>
-            <ConceptLabel />
-            <h2 className="kv-display mt-4 text-[2.5rem] md:text-6xl">Wat werkt, blijft staan.</h2>
+            <p className="kv-label text-kv-zacht">Kerklicht</p>
+            <h2 className="kv-display mt-4 text-[2.5rem] md:text-6xl">Een merk dat je kunt bezoeken.</h2>
             <p className="mt-6 text-lg leading-8 text-kv-zacht">
-              Een goede bestaande huisstijl blijft staan. We scherpen aan wat beter kan, op je site en daarbuiten.
+              Kerklicht is een zelfstandig concertmerk, met een eigen website en ticketverkoop. Geen Lumos en geen Candlelight.
             </p>
           </div>
         </div>
@@ -100,9 +93,6 @@ export default function MerkPage() {
                 </li>
               ))}
             </ul>
-            <div className="mt-6">
-              <BrandRefreshCard />
-            </div>
           </div>
         </div>
       </section>
@@ -150,29 +140,20 @@ export default function MerkPage() {
         <p className="mt-8 max-w-2xl text-lg leading-8 text-kv-zacht">
           Alles komt in een bewerkbare vorm, zodat je team de middelen daarna zelf gebruikt.
         </p>
-        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <QuoteCard />
-          <PresentationCard />
-          <SignatureCard />
-          <SocialCard brand="Ardea" title="Eén lijn voor site, slide en handtekening." image="/images/evening.jpg" />
-        </div>
       </section>
 
       <section className="kv-container pb-24 md:pb-32">
-        <div className="grid items-center gap-10 border-t-2 border-kv-inkt pt-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <h2 className="kv-display text-[2.5rem] md:text-6xl">Een moment, in dezelfde lijn.</h2>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-kv-zacht">
-              Een nieuwe vestiging, dienst, opening of jubileum vertalen we naar middelen in je bestaande merkstijl.
-            </p>
-            <ul className="mt-6 space-y-2 text-lg">
-              <li>Landingspagina</li>
-              <li>Drie social varianten</li>
-              <li>Nieuwsbrieftekst</li>
-              <li>Digitale flyer</li>
-            </ul>
-          </div>
-          <FlyerCard />
+        <div className="border-t-2 border-kv-inkt pt-6">
+          <h2 className="kv-display max-w-4xl text-[2.5rem] md:text-6xl">Een moment, in dezelfde lijn.</h2>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-kv-zacht">
+            Een nieuwe vestiging, dienst, opening of jubileum vertalen we naar middelen in je bestaande merkstijl.
+          </p>
+          <ul className="mt-6 space-y-2 text-lg">
+            <li>Landingspagina</li>
+            <li>Drie social varianten</li>
+            <li>Nieuwsbrieftekst</li>
+            <li>Digitale flyer</li>
+          </ul>
         </div>
       </section>
 

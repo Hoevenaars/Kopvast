@@ -8,6 +8,7 @@
     "start": "next start --port 43127",
     "lint": "eslint",
     "test": "tsx --test src/lib/*.test.ts src/lib/**/*.test.ts src/lib/scout.test.ts",
+    "capture:cases": "tsx scripts/capture-cases.ts",
     "email": "email dev --dir src/emails --port 3333"
   },
   "dependencies": {
@@ -32,6 +33,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.5",
+    "playwright": "^1.66.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.13",
     "typescript": "^5"
