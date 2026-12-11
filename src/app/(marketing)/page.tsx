@@ -5,7 +5,7 @@ import { CtaBand } from "@/components/cta-band";
 import { JsonLd } from "@/components/json-ld";
 import { KvButtonLink } from "@/components/kv/button";
 import { KCodeDrawing, KCodeTyping } from "@/components/kv/k-code";
-import { KWindow } from "@/components/kv/k-window";
+import { KHeroWindow } from "@/components/kv/k-hero-window";
 import { ScanForm } from "@/components/scan-form";
 import { ArdeaDesktop, LindenhofDesktop, NoraDesktop } from "@/components/work/concept-mocks";
 import { homeFaq } from "@/lib/faq";
@@ -54,12 +54,7 @@ export default function HomePage() {
               </KvButtonLink>
             </div>
           </div>
-          <KWindow
-            image="/images/venue.jpg"
-            imageAlt="Landhuis aan het water uit de ontwerpstudie Lindenhof"
-            caption="Ontwerpstudie / Lindenhof"
-            priority
-          />
+          <KHeroWindow caption="Van ruw naar af · deze K is code" />
         </div>
         <a href="#werk" className="mt-12 flex items-center justify-between border-t-2 border-kv-inkt py-5 text-2xl font-extrabold tracking-[-0.02em]">
           Geselecteerd werk
