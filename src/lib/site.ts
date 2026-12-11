@@ -243,6 +243,16 @@ export const propositions = services.map((item) => ({
   cta: "Bekijk de dienst",
 }));
 
+/** Film op een casepagina. Ontbreekt het veld, dan blijft de stille schermopname staan. */
+export type ProjectShowcase = {
+  poster: string;
+  width: number;
+  height: number;
+  caption: string;
+  chapters: readonly { time: number; label: string }[];
+  sources: readonly { src: string; type: "video/webm" | "video/mp4"; media?: string }[];
+};
+
 export type PracticeCase = {
   slug: string;
   name: string;
@@ -262,6 +272,7 @@ export type PracticeCase = {
     altDesktop: string;
     altMobile: string;
   };
+  showcase?: ProjectShowcase;
 };
 
 export function casePath(slug: string) {
@@ -288,6 +299,26 @@ export const practiceCases: readonly PracticeCase[] = [
       mobile: "/images/cases/kerklicht/mobile.png",
       altDesktop: "Homepage van Kerklicht op een desktopscherm",
       altMobile: "Homepage van Kerklicht op een telefoon",
+    },
+    showcase: {
+      poster: "/video/showcases/kerklicht/poster.webp",
+      width: 1280,
+      height: 720,
+      caption: "Van de avond tot de deur. De schermen na de homepage zijn een offline demo met fictieve gegevens.",
+      chapters: [
+        { time: 0, label: "Beleving" },
+        { time: 2.55, label: "Ticketing" },
+        { time: 5.75, label: "Betaling" },
+        { time: 8.65, label: "Beheer" },
+        { time: 11.35, label: "Toegang" },
+        { time: 13.85, label: "Kopvast" },
+      ],
+      sources: [
+        { src: "/video/showcases/kerklicht/mobile.webm", type: "video/webm", media: "(max-width: 767px)" },
+        { src: "/video/showcases/kerklicht/desktop.webm", type: "video/webm", media: "(min-width: 768px)" },
+        { src: "/video/showcases/kerklicht/mobile.mp4", type: "video/mp4", media: "(max-width: 767px)" },
+        { src: "/video/showcases/kerklicht/desktop.mp4", type: "video/mp4" },
+      ],
     },
   },
   {
