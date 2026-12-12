@@ -410,9 +410,8 @@
 
 
 /* Volledige 16:9-projectfilms: deze bevatten cijfers, labels en UI tot aan
-   de onderrand. Laat de bestaande Kerklichtfilm en Buitengast-plattegrond
-   ongemoeid. */
-.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .film {
+   de onderrand. De bestaande Kerklichtfilm blijft ongemoeid. */
+.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"], [data-project="buitengast"]) .film {
   top: clamp(0.75rem, 2vw, 2rem);
   right: clamp(0.75rem, 2vw, 2rem);
   left: clamp(0.75rem, 2vw, 2rem);
@@ -425,7 +424,7 @@
   box-shadow: 0 1rem 3rem rgb(0 0 0 / 35%);
 }
 
-.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .filmPoster {
+.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"], [data-project="buitengast"]) .filmPoster {
   background: #0c211d;
 }
 
@@ -433,35 +432,39 @@
   background: #151b15;
 }
 
-.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .poster,
-.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .film video {
+.slide[data-project="buitengast"] .filmPoster {
+  background: #182222;
+}
+
+.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"], [data-project="buitengast"]) .poster,
+.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"], [data-project="buitengast"]) .film video {
   object-fit: contain;
   object-position: center;
   -webkit-mask-image: none;
   mask-image: none;
 }
 
-.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .film::before,
-.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .film::after {
+.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"], [data-project="buitengast"]) .film::before,
+.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"], [data-project="buitengast"]) .film::after {
   display: none;
 }
 
 @media (min-width: 768px) {
-  .slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .film {
+  .slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"], [data-project="buitengast"]) .film {
     left: auto;
     width: min(73%, 50rem);
   }
 }
 
 @media (min-width: 1100px) {
-  .slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .film {
+  .slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"], [data-project="buitengast"]) .film {
     width: min(54%, 58rem);
   }
 }
 
 /* Bij een laag mobiel scherm blijft het kader boven de vaste bediening. */
 @media (max-width: 767px) and (max-height: 720px) {
-  .slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .film {
+  .slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"], [data-project="buitengast"]) .film {
     right: auto;
     left: 50%;
     width: min(calc(100% - 1.5rem), 21rem);
