@@ -42,7 +42,8 @@ const frames = [
     image: "/images/work/buitengast.webp",
     alt: "Grasland bij Buitengast",
     position: "center 62%",
-    map: true,
+    // De goedgekeurde V5-film bevat zelf de interactieve plattegrond.
+    map: false,
   },
   {
     slug: "vierdaagse-logeren",
@@ -54,6 +55,20 @@ const frames = [
 ] as const;
 
 function filmOf(item: PracticeCase): ReelFilm | undefined {
+  // Buitengast V5 is uitsluitend goedgekeurd voor de homepage-carrousel.
+  // De bestaande projectdetailpagina blijft daardoor ongewijzigd.
+  if (item.slug === "buitengast") {
+    const src = "/video/showcases/buitengast/carousel.mp4";
+    return {
+      poster: "/video/showcases/buitengast/carousel-poster.webp",
+      width: 1440,
+      height: 810,
+      sources: [
+        { src, type: "video/mp4", media: "(max-width: 767px)" },
+        { src, type: "video/mp4", media: "(min-width: 768px)" },
+      ],
+    };
+  }
   if (!item.showcase) return undefined;
   const { poster, width, height, sources } = item.showcase;
   if (item.slug === "vierdaagse-logeren" || item.slug === "kerkje-van-persingen") {

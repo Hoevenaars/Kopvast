@@ -40,7 +40,7 @@ test("de homepage-carrousel toont de vier projecten met caselink", () => {
   );
   assert.deepEqual(
     slides.filter((slide) => slide.film).map((slide) => slide.slug),
-    ["kerklicht", "kerkje-van-persingen", "vierdaagse-logeren"]
+    ["kerklicht", "kerkje-van-persingen", "buitengast", "vierdaagse-logeren"]
   );
   const kerklicht = slides.find((slide) => slide.slug === "kerklicht");
   assert.ok(kerklicht?.film?.sources.every((source) => source.src.includes("/kerklicht/")));
@@ -54,8 +54,15 @@ test("de homepage-carrousel toont de vier projecten met caselink", () => {
     ["/video/showcases/kerkje-van-persingen/carousel.mp4", "/video/showcases/kerkje-van-persingen/carousel.mp4"]
   );
   const buitengast = slides.find((slide) => slide.slug === "buitengast");
-  assert.equal(buitengast?.film, undefined);
-  assert.equal(buitengast?.map, true);
+  assert.ok(buitengast);
+  assert.equal(buitengast.map, false);
+  assert.equal(buitengast.film?.width, 1440);
+  assert.equal(buitengast.film?.height, 810);
+  assert.equal(buitengast.film?.poster, "/video/showcases/buitengast/carousel-poster.webp");
+  assert.deepEqual(
+    buitengast.film?.sources.map((source) => source.src),
+    ["/video/showcases/buitengast/carousel.mp4", "/video/showcases/buitengast/carousel.mp4"]
+  );
   const vierdaagse = slides.find((slide) => slide.slug === "vierdaagse-logeren");
   assert.ok(vierdaagse);
   assert.equal(vierdaagse.steps, undefined);
@@ -64,7 +71,7 @@ test("de homepage-carrousel toont de vier projecten met caselink", () => {
     vierdaagse.film?.sources.map((source) => source.src),
     ["/video/showcases/vierdaagse-logeren/carousel.mp4", "/video/showcases/vierdaagse-logeren/carousel.mp4"]
   );
-  assert.equal(slides.filter((slide) => slide.map).length, 1);
+  assert.equal(slides.filter((slide) => slide.map).length, 0);
   assert.ok(slides.every((slide) => slide.image.endsWith(".webp")));
 });
 

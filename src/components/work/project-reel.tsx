@@ -323,7 +323,7 @@ export function ProjectReel({ slides }: { slides: readonly ReelSlide[] }) {
                 <ReelFilm
                   film={item.film}
                   play={active && playFilm}
-                  fullFrame={item.slug === "vierdaagse-logeren" || item.slug === "kerkje-van-persingen"}
+                  fullFrame={item.slug === "vierdaagse-logeren" || item.slug === "kerkje-van-persingen" || item.slug === "buitengast"}
                 />
               ) : null}
               {item.steps ? <SystemSteps steps={item.steps} /> : null}
