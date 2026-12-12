@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
 import { CtaBand } from "@/components/cta-band";
@@ -10,7 +11,7 @@ const intro = `Aanvragen, offertes en planning gekoppeld. AI alleen waar het tij
 
 export const metadata: Metadata = pageMeta(
   routes.automatisering,
-  "Automatisering in Arnhem en Nijmegen",
+  "Procesautomatisering in Arnhem en Nijmegen",
   `Koppelingen en automatisering voor ondernemers in de ${site.regionLabel}. Geen vaste pakketprijs. De prijs staat in het voorstel.`
 );
 
@@ -49,7 +50,7 @@ export default function AutomationPage() {
       <JsonLd
         data={jsonLdGraph(
           breadcrumbJsonLd([{ name: "De techniek erachter", path: routes.automatisering }]),
-          serviceJsonLd({ title: "De techniek erachter", text: intro, href: routes.automatisering })
+          serviceJsonLd({ title: "Procesautomatisering en koppelingen", text: intro, href: routes.automatisering })
         )}
       />
       <PageHero
@@ -116,6 +117,15 @@ export default function AutomationPage() {
             De vier stappen blijven hetzelfde: {processSteps.map((step) => step.title.toLowerCase()).join(", ")}.
           </p>
         </div>
+      </section>
+
+      <section className="kv-container pb-16">
+        <h2 className="text-2xl font-extrabold">Wat gebeurt er na de aanvraag?</h2>
+        <p className="mt-4 max-w-2xl text-lg leading-8">
+          Bij het <Link className="underline underline-offset-4" href="/werk/kerkje-van-persingen">Kerkje van Persingen</Link> beslist het bestuur eerst over de verhuur.
+          Bij <Link className="underline underline-offset-4" href="/werk/buitengast">Buitengast</Link> kiezen gasten zelf een plek en betalen ze online.
+          De eerste ontwerpkeuze is dus wie er op welk moment een besluit neemt.
+        </p>
       </section>
 
       <CtaBand primary={{ href: cta.automation.href, label: cta.project.label }} />

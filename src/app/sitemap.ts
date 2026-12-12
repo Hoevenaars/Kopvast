@@ -20,18 +20,15 @@ const priorities: Partial<Record<string, number>> = {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const hidden = new Set<string>([routes.start, routes.aanvraag]);
-  const lastModified = new Date();
   const pages = Object.values(routes)
     .filter((path) => !hidden.has(path))
     .map((path) => ({
       url: `${site.url}${path === "/" ? "" : path}`,
-      lastModified,
       changeFrequency: path === "/" ? "weekly" as const : "monthly" as const,
       priority: priorities[path] ?? 0.5,
     }));
   const cases = practiceCases.map((item) => ({
     url: `${site.url}${casePath(item.slug)}`,
-    lastModified,
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));

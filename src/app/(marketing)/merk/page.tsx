@@ -11,7 +11,7 @@ const intro = `Logo, huisstijl, toon en de middelen die je dagelijks gebruikt. V
 
 export const metadata: Metadata = pageMeta(
   routes.merk,
-  "Merk en huisstijl in Arnhem en Nijmegen",
+  "Logo en huisstijl laten ontwerpen in Arnhem en Nijmegen",
   `Logo, huisstijl en sjablonen voor ondernemers in de ${site.regionLabel}. Merkrefresh ${products.merkrefresh.price} excl. btw. Sjablonen ${products.sjablonen.price} excl. btw.`
 );
 
@@ -62,7 +62,8 @@ export default function MerkPage() {
             <p className="kv-label text-kv-zacht">Kerklicht</p>
             <h2 className="kv-display mt-4 text-[2.5rem] md:text-6xl">Een merk dat je kunt bezoeken.</h2>
             <p className="mt-6 text-lg leading-8 text-kv-zacht">
-              Kerklicht is een zelfstandig concertmerk, met een eigen website en ticketverkoop. Geen Lumos en geen Candlelight.
+              Voor de kaarslichtconcerten van Kerklicht ontwierp Kopvast de identiteit, de campagnebeelden en de website waarop bezoekers hun stoel kiezen.{" "}
+              <a className="font-semibold text-kv-kobalt underline underline-offset-4" href={casePath("kerklicht")}>Bekijk het werk voor Kerklicht</a>
             </p>
           </div>
         </div>

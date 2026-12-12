@@ -44,9 +44,9 @@ const faqs: FaqItem[] = [
       "Nee. Hosting en beheer staan apart en starten alleen als ze in het voorstel staan. Een website aanvragen is geen abonnement.",
   },
   {
-    question: "Wat als ik meer nodig heb?",
+    question: "Wanneer heb ik een website op maat nodig?",
     answer:
-      "Dan maken we maatwerk. Extra pagina’s, een webshop, een reserveringssysteem, een klantomgeving of een koppeling vallen buiten de vaste prijs.",
+      "Een contactformulier past in het vaste pakket. Moet de website ook beschikbare plekken tonen, betalingen verwerken of gegevens doorzetten naar een ander systeem? Dan maken we daarvoor een apart voorstel. Ook extra talen en meer dan zes kernpagina’s vallen buiten het pakket.",
   },
   {
     question: "Krijg ik automatisch meer klanten?",
@@ -96,9 +96,11 @@ export default function WebsitesPage() {
       <section className="kv-container pb-24 md:pb-32">
         <div className="border-t-2 border-kv-inkt pt-6">
           <h2 className="kv-display max-w-4xl text-[2.5rem] md:text-6xl">Vier gerealiseerde websites.</h2>
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-kv-zacht">{site.brand.merkregel}</p>
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-kv-zacht">Een bezoeker kan een vraag stellen, een stoel kiezen of een campingplek boeken. Wat er na de klik moet gebeuren, bepaalt welke techniek je nodig hebt.{" "}
+            <a className="font-semibold text-kv-kobalt underline underline-offset-4" href={routes.maatwerk}>Vergelijk het vaste pakket met maatwerk</a>
+          </p>
         </div>
-        <ul className="mt-12 grid gap-x-8 gap-y-14 md:grid-cols-2">
+        <ul className="mt-12 grid gap-x-8 gap-y-14 md:gap-y-20">
           {practiceCases.map((item) => (
             <li key={item.slug}>
               <CaseSummary item={item} />
