@@ -20,7 +20,7 @@ function sampleBody() {
 test("handmatige plaatsreden zet de €995-alinea in een mail zonder automatische korting", () => {
   const body = sampleBody();
   assert.doesNotMatch(body, /€1\.495|€995/);
-  assert.match(body, /Zal ik een keer kort laten zien/);
+  assert.match(body, /Zal ik een korte voorbeeldtekst voor die eerste pagina mailen/);
 
   const offer = paragraphForManualDiscount({
     geographicReason: "GROESBEEK",
@@ -34,7 +34,7 @@ test("handmatige plaatsreden zet de €995-alinea in een mail zonder automatisch
   assert.equal(applied.ok, true);
   if (!applied.ok) return;
   assert.match(applied.body, /€995 excl\. btw/);
-  assert.match(applied.body, /Zal ik een keer kort laten zien/);
+  assert.match(applied.body, /Zal ik een korte voorbeeldtekst voor die eerste pagina mailen/);
   assert.equal(applied.body.match(/€995/g)?.length, 1);
 });
 

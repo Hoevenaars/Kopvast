@@ -1,5 +1,6 @@
 "use client";
 
+import { stopLine, angleKeys, angles, copyIssues, matchingAngle, suggestAngle, type Angle } from "@/lib/acquisition/angles";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { regenerateMailAction, saveMailAction, sendLiveMailAction } from "@/app/(workspace)/admin/acquisitie/actions";
@@ -106,8 +107,31 @@ export function MailEditor({
 
   const pending = actionPending || Boolean(busyLabel);
   const openingAxis = approachContent && approachEvidence.trim() ? "content" : approachGeo ? "geographic" : null;
-  const needsReview = Boolean(approach && !approach.sufficient && !openingAxis);
+  const needsReview = layout !== "short";
+  const selected = matchingAngle(body);
+  const suggested = suggestAngle([companyName, domain, approachEvidence].join(" "), hasWebsite);
+  const issues = copyIssues(subject, body);
   const dirty = subject !== savedSubject || body !== savedBody;
+
+  function chooseAngle(angle: Angle) {
+    if (!window.confirm("Onderwerp en tekst vervangen door een nieuw concept? Je kunt terug naar de opgeslagen versie.")) return;
+    const letter = buildPersonalApproachLetter({
+      companyName, domain, place, municipality, angle,
+      greeting: body.match(/^(?:Hoi|Beste|Goedendag|Hallo)[^\n]{0,60},$/im)?.[0],
+      websitePresence: hasWebsite ? "HAS_WEBSITE" : "NO_WEBSITE",
+      manualReasons: { geographicReason: approachGeo || null, contentReason: approachContent || null },
+      contentEvidence: approachContent && approachEvidence.trim() ? [{
+        reason: approachContent, evidence: approachEvidence, confidence: 1,
+        sourceKind: approachSourceKind || undefined, sourceUrl: approachSourceUrl || undefined,
+      }] : [],
+    });
+    setOpening(letter.opening);
+    setSubject(letter.subject);
+    setBody(letter.body);
+    setReviewed(false);
+    setPhase("concept");
+    setMessage(null);
+  }
 
   function run(
     action: (formData: FormData) => Promise<ActionResult | { ok: true }>,
@@ -124,7 +148,7 @@ export function MailEditor({
     data.set("mailId", mailId);
     data.set("subject", subject);
     data.set("body", body);
-    if (reviewed || openingAxis) data.set("reviewed", "ja");
+    if (reviewed) data.set("reviewed", "ja");
     if (layout !== "short" && opening.trim()) {
       data.set(
         "approach",
@@ -179,6 +203,7 @@ export function MailEditor({
     approachSnapshot.current = next;
     const letter = buildPersonalApproachLetter({
       companyName,
+      angle: selected,
       domain,
       place,
       municipality,
@@ -264,12 +289,33 @@ export function MailEditor({
             ? "Concept op basis van de eerdere mail en website. Bekijk de preview, zet er desgewenst een korting op, pas de tekst aan en verstuur zelf. Kopvast verstuurt dit niet automatisch."
             : phase === "edit"
               ? "Pas de tekst aan en werk het concept bij. Daarna zie je de mail opnieuw, voordat je verstuurt."
-              : "Dit concept gaat de deur uit. Pas het aan, kies zelf of er een korting in komt, en verstuur daarna."}
+              : "Kies één invalshoek. Controleer het aanbod en de aanleiding voor je verstuurt."}
         </p>
       </div>
 
       {layout !== "short" ? (
         <div className="max-w-3xl space-y-3 rounded-xl border border-ink/10 bg-ivory px-4 py-4">
+          <fieldset disabled={pending} className="space-y-2">
+            <legend className="text-sm font-semibold">Wat bied je aan?</legend>
+            <p className="text-sm">Controleer de link met de Vierdaagse. Alleen een adres in Nijmegen is onvoldoende.</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {angleKeys.filter((key) => hasWebsite ? !["first","social","reviews"].includes(key) : key !== "site").map((key) => (
+                <button key={key} type="button" aria-pressed={selected === key} onClick={() => chooseAngle(key)}
+                  className={`border p-3 text-left text-sm ${selected === key ? "bg-ink text-white" : "bg-white text-ink"}`}>
+                  <strong>{angles[key].label}</strong>
+                  {key === suggested && !selected ? " · Advies" : ""}
+                  <span className="mt-1 block">{angles[key].question}</span>
+                </button>
+              ))}
+            </div>
+            {dirty ? <button type="button" className="text-sm underline" onClick={() => {
+              setSubject(savedSubject);
+              setBody(savedBody);
+              setOpening(approach?.opening ?? "");
+              setReviewed(false);
+            }}>Herstel opgeslagen tekst</button> : null}
+            {selected ? <p className="text-sm">Bij automatische opvolging na vijf werkdagen wordt dit het uitgangspunt. {angles[selected].follow}</p> : null}
+          </fieldset>
           <div>
             <h3 className="text-sm font-semibold">Persoonlijke aanleiding</h3>
             <p className="mt-1 text-sm leading-6 text-ink/60">
@@ -524,12 +570,17 @@ export function MailEditor({
         </div>
       ) : null}
 
+      {!body.includes(stopLine) ? <button type="button" disabled={pending} className="text-sm underline" onClick={()=>setBody(body.trim()+"\n\n"+stopLine)}>Afmeldzin toevoegen</button> : null}
+      <div aria-live="polite" className="text-sm">
+        {body.trim().split(/\s+/).filter(Boolean).length} woorden · {subject.length} tekens in onderwerp
+        {(body.match(/\?/g) ?? []).length !== 1 ? <p>Houd het bij één concrete vraag.</p> : null}
+        {issues.map((issue) => <p className="text-destructive" key={issue}>{issue}</p>)}
+      </div>
       {needsReview ? (
         <div className="max-w-xl rounded-xl border border-copper/30 bg-[#FBF6F2] px-4 py-4 text-sm leading-6 text-ink">
-          <p className="font-semibold">Personalisatie is onvoldoende onderbouwd.</p>
+          <p className="font-semibold">Laatste controle</p>
           <p className="mt-1 text-ink/70">
-            De concepttekst is neutraal en mag zo de deur uit, maar alleen nadat je hem hebt beoordeeld. Vul hierboven een
-            eigen aanleiding in, of vink de beoordeling aan. Interne instructies horen niet in de mail.
+            Controleer de contactgrond, de afmeldzin en de feiten in de opening. Klopt de gekozen referentie bij dit bedrijf?
           </p>
           <label className="mt-3 flex items-start gap-2">
             <input
@@ -581,7 +632,7 @@ export function MailEditor({
         ) : (
           <button
             type="button"
-              disabled={pending || !canSend || (needsReview && !reviewed)}
+              disabled={pending || issues.length > 0 || !canSend || (needsReview && !reviewed)}
             onClick={() => {
               if (mode === "LIVE") {
                 const target = intended || "het prospectadres";

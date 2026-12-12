@@ -13,15 +13,6 @@ import {
   type OfferEvidence,
 } from "./special-offer-rules";
 
-const CONTENT_PHRASES: Record<Exclude<ContentOfferReason, null>, RegExp> = {
-  LOCAL_CONTRIBUTION: /iets toe aan de omgeving/,
-  HERITAGE_SPECIAL_PLACE: /bijzondere of historische plek/,
-  SMALL_STRONG_ORGANISATION: /kleine organisatie met een sterk verhaal/,
-  LOCAL_ENTREPRENEURSHIP: /lokaal gewortelde ondernemer/,
-  STRONG_KOPVAST_CASE: /werk dat ik met Kopvast wil laten zien/,
-  REGIONAL_TOURISM: /toerisme of recreatie in de regio/,
-  CULTURE_OR_HISTORY: /culturele of historische functie/,
-};
 
 function evidenceFor(reason: Exclude<ContentOfferReason, null>, confidence = 0.9): OfferEvidence {
   return {
@@ -35,7 +26,7 @@ function evidenceFor(reason: Exclude<ContentOfferReason, null>, confidence = 0.9
 
 function assertFirstMail(body: string) {
   const words = personalMailWordCount(body);
-  assert.ok(words >= 80 && words <= 120, `verwacht 80-120 woorden, kreeg ${words}: ${body}`);
+  assert.ok(words >= 45 && words <= 100, `verwacht 45-100 woorden, kreeg ${words}: ${body}`);
   assert.equal((body.match(/\?/g) ?? []).length, 1);
   assert.doesNotMatch(body, /€|\b995\b|1[.,]495|korting|websitepakket|pakketoverzicht/i);
   assert.doesNotMatch(body, /opportunity score|algoritme|digitale aanwezigheid/i);
@@ -54,19 +45,18 @@ test("elke inhoudelijke reden kan de opening dragen, zonder prijs", () => {
     assert.equal(mail.approach.contentReason, reason);
     assert.equal(mail.approach.geographicReason, null);
     assert.equal(mail.approach.openingAxis, "content");
-    assert.match(mail.body, CONTENT_PHRASES[reason]);
     assert.match(mail.body, new RegExp(reason));
     assertFirstMail(mail.body);
     for (const other of CONTENT_REASON_PRIORITY) {
-      if (other !== reason) assert.doesNotMatch(mail.body, CONTENT_PHRASES[other]);
+      if (other !== reason) assert.doesNotMatch(mail.body, new RegExp(other));
     }
   }
 });
 
 test("geografische prioriteit blijft Groesbeek, Berg en Dal, regio Nijmegen", () => {
   const cases = [
-    { place: "Groesbeek", municipality: "Berg en Dal", reason: "GROESBEEK" as const, phrase: /zelf gevestigd/ },
-    { place: "Persingen", municipality: "Berg en Dal", reason: "BERG_EN_DAL" as const, phrase: /eigen gemeente Berg en Dal/ },
+    { place: "Groesbeek", municipality: "Berg en Dal", reason: "GROESBEEK" as const, phrase: /in Groesbeek/ },
+    { place: "Persingen", municipality: "Berg en Dal", reason: "BERG_EN_DAL" as const, phrase: /gemeente Berg en Dal/ },
     { place: "Nijmegen", municipality: null, reason: "REGION_NIJMEGEN" as const, phrase: /regio Nijmegen/ },
   ];
   for (const item of cases) {
@@ -99,7 +89,7 @@ test("hooguit één plaats en één inhoud, en één reden in de opening", () =>
   assert.equal(mail.approach.geographicReason, "GROESBEEK");
   assert.equal(mail.approach.contentReason, "HERITAGE_SPECIAL_PLACE");
   assert.equal(mail.approach.openingAxis, "content");
-  assert.match(mail.body, /bijzondere of historische plek/);
+  assert.match(mail.body, /HERITAGE_SPECIAL_PLACE/);
   assert.doesNotMatch(mail.body, /Groesbeek|zelf gevestigd|regio Nijmegen/);
   assertFirstMail(mail.body);
 });
@@ -155,7 +145,7 @@ test("onvoldoende bewijs blijft neutraal en verzint geen rol of grootte", () => 
     contentEvidence: [evidenceFor("LOCAL_CONTRIBUTION", 0.4)],
   });
   assert.equal(mail.approach.sufficient, false);
-  assert.match(mail.body, /korte kennismaking/);
+  assert.match(mail.body, /voorbeeldtekst/);
   assert.doesNotMatch(mail.body, /verzin ik niet|controleerbare aanleiding/);
   assert.doesNotMatch(mail.body, /kleine organisatie|maatschappelijk|toerisme|historische plek|Groesbeek/);
   assertFirstMail(mail.body);
@@ -183,7 +173,7 @@ test("NO_WEBSITE gebruikt notitie, project of profiel en claimt geen bekeken web
     assert.equal(mail.approach.websitePresence, "NO_WEBSITE");
     assert.equal(mail.approach.sourceKind, sourceKind);
     assert.equal(mail.approach.openingAxis, "content");
-    assert.equal(mail.subject, "Even contact over Bakkerij De Horst");
+    assert.equal(mail.subject, "Een eigen pagina · Bakkerij De Horst");
     assert.match(mail.body, /weekmarkt in het dorp/);
     assert.doesNotMatch(mail.subject, /gekeken/i);
     assert.doesNotMatch(mail.body, /kort bekeken|heb de website|jullie website/i);
@@ -198,7 +188,7 @@ test("NO_WEBSITE gebruikt notitie, project of profiel en claimt geen bekeken web
     websitePresence: "NO_WEBSITE",
   });
   assert.equal(neutral.approach.sufficient, false);
-  assert.match(neutral.body, /nog geen eigen website/);
+  assert.match(neutral.body, /één pagina/);
   assert.doesNotMatch(neutral.body, /verzin ik niet|controleerbare aanleiding|geen website om na te kijken/);
   assert.doesNotMatch(neutral.body, /kort bekeken|heb de website bekeken/i);
   assertFirstMail(neutral.body);

@@ -1,3 +1,5 @@
+import { mailClosing } from "@/lib/acquisition/angles";
+import { mailHasClosingSignature } from "@/lib/acquisition/follow-up-copy";
 import { site } from "@/lib/site";
 import {
   CHOICE_INTRO,
@@ -53,7 +55,7 @@ export function MailPreview({
           <p className="mb-7 text-[19px] leading-6 font-extrabold tracking-[-0.5px]">{site.name.toUpperCase()}</p>
           {subject.trim() ? <p className="mb-5 text-sm text-ink/45">{subject.trim()}</p> : null}
           {blocks.map((item) => (
-            <p key={item} className="mb-4">
+            <p key={item} className="mb-4 whitespace-pre-line">
               {item}
             </p>
           ))}
@@ -71,8 +73,7 @@ export function MailPreview({
           </p>
             </>
           ) : null}
-          <p className="mb-0">{site.name}</p>
-          <p className="mt-0.5 text-[13px] text-ink/45">{site.tagline}</p>
+          {!mailHasClosingSignature(body) ? <p className="whitespace-pre-line">{mailClosing}</p> : null}
         </div>
       </div>
     );
@@ -99,7 +100,7 @@ export function MailPreview({
                 !item.startsWith("http")
             )
             .map((item) => (
-              <p key={item} className="mb-4">
+              <p key={item} className="mb-4 whitespace-pre-line">
                 {item}
               </p>
             ))}
@@ -115,8 +116,7 @@ export function MailPreview({
             </a>
           </p>
           <p className="mb-6 text-[14px] leading-[22px] text-ink/60">{REPLY_HINT}</p>
-          <p className="mb-0">{site.name}</p>
-          <p className="mt-0.5 text-[13px] text-ink/45">{site.tagline}</p>
+          {!mailHasClosingSignature(body) ? <p className="whitespace-pre-line">{mailClosing}</p> : null}
         </div>
       </div>
     );
@@ -196,8 +196,7 @@ export function MailPreview({
         </p>
 
         <p className="mb-6 text-[14px] leading-[22px] text-ink/60">{REPLY_HINT}</p>
-        <p className="mb-0">{emailProps.signatureName}</p>
-        <p className="mt-0.5 text-[13px] text-ink/45">{emailProps.signatureTagline}</p>
+        <p className="mb-0 whitespace-pre-line">{mailClosing}</p>
         <div className="mt-8 border-t border-ink/10 pt-5 text-[11px] leading-[18px] text-ink/45">
           <p className="mb-0.5">{site.email}</p>
           <p>

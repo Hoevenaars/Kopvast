@@ -1,5 +1,6 @@
 import { Body, Button, Container, Head, Html, Link, Preview, Section, Text } from "react-email";
 import { MORE_INFO_CTA_LABEL, PROPOSAL_CTA_LABEL } from "@/emails/acquisition-outreach-copy";
+import { mailClosing } from "@/lib/acquisition/angles";
 import { mailHasClosingSignature } from "@/lib/acquisition/follow-up-copy";
 import { splitMailParagraphs } from "@/lib/mail-body";
 import { site } from "@/lib/site";
@@ -27,6 +28,7 @@ const styles = {
     letterSpacing: "-0.5px",
   },
   paragraph: {
+    whiteSpace: "pre-line",
     margin: "0 0 18px",
     color: "#242424",
     fontSize: "15px",
@@ -141,12 +143,13 @@ export function AcquisitionFollowUpEmail({
               </Text>
             );
           })}
-          {showSignature ? (
-            <>
-              <Text style={styles.signature}>{site.name}</Text>
-              <Text style={styles.tagline}>{site.brand.merkregel}</Text>
-            </>
-          ) : null}
+          {showSignature
+            ? mailClosing.split("\n").map((line) => (
+                <Text key={line} style={line === "Groet," ? styles.paragraph : styles.signature}>
+                  {line}
+                </Text>
+              ))
+            : null}
           <Section style={styles.footer}>
             <Text style={styles.footerText}>{site.email}</Text>
             <Text style={styles.footerText}>

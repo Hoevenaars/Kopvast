@@ -1,3 +1,4 @@
+import { scoutTags } from "./acquisition/angles";
 import {
   buildAcquisitionPlainText,
   buildAcquisitionSubject,
@@ -404,6 +405,7 @@ export function chooseSubject(input: { companyName?: string | null; domain: stri
 
 export function fallbackAcquisitionMail(
   input: {
+    manualNote?: string | null;
     companyName?: string | null;
     domain: string;
     fit: ProductFit;
@@ -421,6 +423,7 @@ export function fallbackAcquisitionMail(
   const used = pickMailFindings(input.findings);
   const vars = acquisitionVars(input);
   const approach = buildPersonalApproachLetter({
+    signal: scoutTags(input.manualNote) + " " + used.filter((item) => item.finding_type === "FACT").map((item) => item.title).join(" "),
     companyName: input.companyName,
     domain: input.domain,
     place: input.place,
@@ -523,7 +526,7 @@ export async function generateAcquisitionMail(input: {
               place: input.place ?? null,
               municipality: input.municipality ?? null,
               websitePresence: input.websitePresence ?? "HAS_WEBSITE",
-              manualNote: input.manualNote?.trim() || null,
+              manualNote: null,
               findings: usable.map((item) => ({
                 type: item.finding_type,
                 category: item.category,

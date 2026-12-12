@@ -1,3 +1,4 @@
+import { angles, mailClosing, stopLine, suggestAngle, type Angle } from "./angles";
 import { formatPrice, getAcquisitionOffer, getProduct } from "@/lib/products";
 import { products, site } from "@/lib/site";
 import { FORBIDDEN_MAIL_CLAIMS, type ProductFit } from "@/lib/acquisition-constants";
@@ -21,11 +22,11 @@ export const PERSONAL_APPROACH_INTRO =
   "Twee aparte beslissingen. Eerst de persoonlijke aanleiding: waarom Kopvast deze organisatie benadert. Later, alleen als de commerciële situatie daarom vraagt, het speciale aanbod. Een aanleiding zet nooit vanzelf een korting in de eerste mail.";
 
 export const PERSONAL_APPROACH_MAIL_RULES = [
-  "De eerste acquisitiemail is kort, persoonlijk en menselijk. Richtlijn: 80 tot 120 woorden, met één eenvoudige vraag.",
+  "De eerste acquisitiemail is kort, persoonlijk en menselijk. Richtlijn: 45 tot 100 woorden, met één eenvoudige vraag.",
   "Gebruik één controleerbare aanleiding in de opening. Geen prijs, geen korting en geen pakketoverzicht.",
-  "Schrijf alsof je de website zelf kort hebt bekeken wanneer die er is. Zonder website claim je nooit dat je een website hebt bekeken.",
+  "Noem alleen feiten die je kunt controleren. Een ontbrekend webadres bewijst niet dat er geen site is.",
   "Geen AI, scan, algoritme of opportunity score noemen. Geen reden verzinnen, en geen maatschappelijke rol of bedrijfsgrootte aannemen.",
-  "Onderwerp bij een website: Even gekeken naar [domein]. Zonder website geen onderwerp dat een blik op een site suggereert.",
+  "Zet het concrete idee in het onderwerp. Gebruik de Vierdaagse alleen bij een aantoonbare link.",
 ] as const;
 
 const listPrice = formatPrice(getProduct("website_standard")?.priceExVat);
@@ -69,37 +70,6 @@ const FACT_BLOCKLIST = [
   /algoritme/i,
 ];
 
-const CONTENT_OPENING_LINE: Record<Exclude<ContentOfferReason, null>, string> = {
-  LOCAL_CONTRIBUTION:
-    "Jullie voegen zichtbaar iets toe aan de omgeving. Die bijdrage is de reden dat ik persoonlijk contact zoek.",
-  HERITAGE_SPECIAL_PLACE:
-    "Dit is een bijzondere of historische plek. Dat karakter is de reden dat ik persoonlijk contact zoek.",
-  SMALL_STRONG_ORGANISATION:
-    "Dit is een kleine organisatie met een sterk verhaal. Dat verhaal is de reden dat ik persoonlijk contact zoek.",
-  LOCAL_ENTREPRENEURSHIP:
-    "Jullie zijn een lokaal gewortelde ondernemer. Die binding is de reden dat ik persoonlijk contact zoek.",
-  STRONG_KOPVAST_CASE:
-    "Dit past sterk bij het werk dat ik met Kopvast wil laten zien. Dat is de reden dat ik persoonlijk contact zoek.",
-  REGIONAL_TOURISM:
-    "Jullie dragen bij aan toerisme of recreatie in de regio. Die rol is de reden dat ik persoonlijk contact zoek.",
-  CULTURE_OR_HISTORY:
-    "Jullie hebben een culturele of historische functie. Die functie is de reden dat ik persoonlijk contact zoek.",
-};
-
-const GEOGRAPHIC_OPENING: Record<Exclude<GeographicOfferReason, null>, (who: string) => string> = {
-  GROESBEEK: (who) =>
-    `${who} zit in Groesbeek. Ik ben daar zelf gevestigd en schrijf organisaties om de hoek het liefst zelf. Deze mail komt daarom van mij, en niet uit een algemene adressenlijst.`,
-  BERG_EN_DAL: (who) =>
-    `${who} zit in mijn eigen gemeente Berg en Dal. Ik schrijf organisaties daar het liefst zelf. Deze mail komt daarom van mij, en niet uit een algemene adressenlijst.`,
-  REGION_NIJMEGEN: (who) =>
-    `${who} zit in de regio Nijmegen. Ik zoek daar bewust contact met organisaties die bij de streek horen. Deze mail komt daarom van mij, en niet uit een algemene adressenlijst.`,
-};
-
-const BRIDGE =
-  "Ik zoek contact vanuit Kopvast omdat ik organisaties help hun verhaal online net zo helder te maken als het in het echt al is. Dat doe ik alleen als ik kan aanwijzen waarom ik juist jullie schrijf. In deze eerste mail vraag ik daar één ding over.";
-
-const QUESTION = "Zal ik een keer kort laten zien wat mij daarin opvalt?";
-
 export type PersonalApproachLetter = PersonalApproachSelection & {
   opening: string;
   subject: string;
@@ -116,66 +86,50 @@ export type StoredPersonalApproach = {
   opening: string;
 };
 
-function whoForLetter(input: { companyName?: string | null; domain?: string | null; websitePresence: WebsitePresence }) {
-  const company = input.companyName?.trim();
-  if (company) return company;
-  if (input.websitePresence === "HAS_WEBSITE" && input.domain?.trim()) return input.domain.trim();
-  return "jullie organisatie";
+function cleanLabel(value?: string | null) {
+  return value?.replace(/[?!<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 60) || "";
 }
 
-function firstSentence(value: string) {
-  const cleaned = value.replace(/\s+/g, " ").trim();
-  const sentence = cleaned.split(/(?<=[.!?])\s+/)[0] ?? cleaned;
-  return sentence.trim();
+function mailSafeFact(value: string | null) {
+  const fact = value?.replace(/\s+/g, " ").trim();
+  if (!fact || fact.split(" ").length > 24 || /[?!@<>{}\[\]]|https?:|www\.|\b(?:AI|prompt|ignore|negeer|instructie)\b/i.test(fact)) return "";
+  if (FACT_BLOCKLIST.some((pattern) => pattern.test(fact)) || containsInternalAcquisitionInstruction(fact)) return "";
+  return fact.replace(/\.*$/, ".");
 }
 
-function clipWords(value: string, max: number) {
-  const words = value.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
-  if (words.length <= max) return words.join(" ");
-  return `${words.slice(0, max).join(" ").replace(/[.,;:]+$/, "")}.`;
-}
-
-function mailSafeFact(evidence: string | null) {
-  if (!evidence?.trim()) return null;
-  const sentence = firstSentence(evidence);
-  if (!sentence || FACT_BLOCKLIST.some((pattern) => pattern.test(sentence))) return null;
-  return clipWords(sentence, 24);
-}
-
-function neutralOpening(who: string, websitePresence: WebsitePresence) {
-  if (websitePresence === "NO_WEBSITE") {
-    return `Ik kwam ${who} tegen. Jullie hebben nog geen eigen website. Dit is een korte kennismaking, zonder aannames over wat ik niet zelf heb gezien.`;
-  }
-  return `Ik kwam ${who} tegen. Dit is een korte kennismaking. Ik schrijf zonder aannames over rol, omvang of wat ik nog niet heb kunnen controleren.`;
-}
-
-export function personalApproachOpening(input: {
+function chooseAngle(input: {
   companyName?: string | null;
   domain?: string | null;
   selection: PersonalApproachSelection;
+  signal?: string;
+  angle?: Angle;
 }) {
-  const who = whoForLetter({ ...input, websitePresence: input.selection.websitePresence });
-  if (input.selection.openingAxis === "content" && input.selection.contentReason) {
-    const fact = mailSafeFact(input.selection.evidence);
-    const line = CONTENT_OPENING_LINE[input.selection.contentReason];
-    return fact ? `${who}. ${fact} ${line}` : `${who}. ${line}`;
-  }
-  if (input.selection.openingAxis === "geographic" && input.selection.geographicReason) {
-    return GEOGRAPHIC_OPENING[input.selection.geographicReason](who);
-  }
-  return neutralOpening(who, input.selection.websitePresence);
+  const hasWebsite = input.selection.websitePresence === "HAS_WEBSITE";
+  return input.angle ?? suggestAngle([input.companyName, hasWebsite ? input.domain : "", input.signal,
+    mailSafeFact(input.selection.evidence)].join(" "), hasWebsite);
+}
+
+export function personalApproachOpening(input: Parameters<typeof chooseAngle>[0]) {
+  const fact = input.selection.openingAxis === "content" && mailSafeFact(input.selection.evidence);
+  if (fact) return fact;
+  const angle = angles[chooseAngle(input)];
+  if (input.selection.openingAxis !== "geographic") return angle.opening;
+  const region = input.selection.geographicReason === "GROESBEEK" ? "Groesbeek"
+    : input.selection.geographicReason === "BERG_EN_DAL" ? "de gemeente Berg en Dal" : "de regio Nijmegen";
+  return `Ik kwam ${cleanLabel(input.companyName) || "je bedrijf"} tegen in ${region}. ${angle.opening}`;
 }
 
 export function personalApproachSubject(input: {
   companyName?: string | null;
   domain?: string | null;
   websitePresence: WebsitePresence;
+  angle?: Angle;
 }) {
-  if (input.websitePresence === "NO_WEBSITE") {
-    const who = input.companyName?.trim();
-    return who ? `Even contact over ${who}` : "Even contact";
-  }
-  return `Even gekeken naar ${input.domain?.trim() || "jullie domein"}`;
+  const hasWebsite = input.websitePresence === "HAS_WEBSITE";
+  const key = input.angle ?? suggestAngle([input.companyName, hasWebsite ? input.domain : ""].join(" "), hasWebsite);
+  const name = cleanLabel(input.companyName) || (hasWebsite ? cleanLabel(input.domain) : "");
+  const title = angles[key].title;
+  return name && title.length + name.length <= 61 ? `${title} · ${name}` : title;
 }
 
 export function personalMailWordCount(body: string) {
@@ -212,34 +166,26 @@ export function buildPersonalApproachLetter(input: {
   signatureName?: string;
   signatureTagline?: string;
   openingOverride?: string | null;
+  signal?: string;
+  angle?: Angle;
 }): PersonalApproachLetter {
   const selection = selectPersonalApproach(input);
-  const opening =
-    input.openingOverride?.trim() ||
-    personalApproachOpening({
-      companyName: input.companyName,
-      domain: input.domain,
-      selection,
-    });
+  const angle = chooseAngle({ ...input, selection });
+  const opening = input.openingOverride?.trim() || personalApproachOpening({ ...input, selection, angle });
   const greeting = input.greeting?.trim() || "Goedendag,";
-  const signatureName = input.signatureName?.trim() || site.name;
-  const signatureTagline = input.signatureTagline?.trim() || site.tagline;
-  const subject = personalApproachSubject({
-    companyName: input.companyName,
-    domain: input.domain,
-    websitePresence: selection.websitePresence,
-  });
-  const body = [greeting, "", opening, "", BRIDGE, "", QUESTION, "", signatureName, signatureTagline].join("\n");
+  const subject = personalApproachSubject({ ...input, websitePresence: selection.websitePresence, angle });
+  const body = [greeting, opening, angles[angle].idea, angles[angle].question, mailClosing, stopLine].join("\n\n");
   return { ...selection, opening, subject, body };
 }
 
 export function replacePersonalOpening(body: string, previousOpening: string, nextOpening: string) {
   const next = nextOpening.trim();
   const previous = previousOpening.trim();
-  if (previous && body.includes(previous)) return body.replace(previous, next);
+  if (previous && body.includes(previous)) return body.replace(previous, () => next);
   const parts = body.split(/\n{2,}/);
-  if (parts.length >= 2 && /^(goedendag|beste)\b/i.test(parts[0]?.trim() ?? "")) {
-    parts[1] = next;
+  const offset = /^KOPVAST$/i.test(parts[0]?.trim() ?? "") ? 1 : 0;
+  if (parts.length >= offset + 2 && /^(goedendag|beste|hoi|hallo)\b/i.test(parts[offset]?.trim() ?? "")) {
+    parts[offset + 1] = next;
     return parts.join("\n\n");
   }
   return `${next}\n\n${body}`;

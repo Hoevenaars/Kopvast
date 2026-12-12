@@ -1,3 +1,4 @@
+import { mailClosing, personalReminder } from "./angles";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { MORE_INFO_CTA_LABEL, PROPOSAL_CTA_LABEL } from "@/emails/acquisition-outreach-copy";
 import { logProspectActivity } from "@/lib/acquisition-activity";
@@ -13,7 +14,7 @@ import { products } from "@/lib/site";
 export const AUTO_FOLLOW_UP_TEMPLATE_VERSION = "acquisition-follow-up-v1";
 export const MANUAL_FOLLOW_UP_TEMPLATE_VERSION = "acquisition-manual-follow-up-v1";
 export const NURTURE_MAIL_TEMPLATE_VERSION = "acquisition-nurture-outreach-v1";
-export const AUTO_FOLLOW_UP_BUSINESS_DAYS = 4;
+export const AUTO_FOLLOW_UP_BUSINESS_DAYS = 5;
 
 export const SHORT_ACQUISITION_KINDS = ["acquisition_follow_up", "acquisition_manual_follow_up"] as const;
 
@@ -152,6 +153,8 @@ export function buildAutoFollowUpBody(input: {
   greeting?: string | null;
 }) {
   const greeting = input.greeting?.trim() || "Goedendag,";
+  const reminder = personalReminder(input.priorMailText ?? "", greeting);
+  if (reminder) return reminder;
   const offer = followUpOfferSentence(input);
   const noWebsite = input.websitePresence === "NO_WEBSITE";
   return [
@@ -171,6 +174,8 @@ export function buildAutoFollowUpBody(input: {
     MORE_INFO_CTA_LABEL,
     "",
     "Als het nu niet speelt, ook helemaal prima.",
+    "",
+    mailClosing,
   ].join("\n");
 }
 
@@ -190,6 +195,8 @@ export function buildManualFollowUpBody(input: { companyName?: string | null; do
     PROPOSAL_CTA_LABEL,
     "",
     MORE_INFO_CTA_LABEL,
+    "",
+    mailClosing,
   ].join("\n");
 }
 
@@ -219,6 +226,8 @@ export function buildNurtureOutreachBody(input: {
     PROPOSAL_CTA_LABEL,
     "",
     MORE_INFO_CTA_LABEL,
+    "",
+    mailClosing,
   ].join("\n");
 }
 
