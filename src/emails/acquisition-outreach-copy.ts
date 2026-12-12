@@ -5,6 +5,7 @@ import {
   offerPriceFromParagraph,
 } from "@/lib/acquisition-start";
 import { acquisitionOfferLeadSentences, standardWebsitePriceSentence } from "@/lib/products";
+import { mailClosing } from "@/lib/acquisition/angles";
 import { site } from "@/lib/site";
 
 export type AcquisitionOutreachFinding = {
@@ -289,8 +290,6 @@ export function buildAcquisitionPlainText(props: AcquisitionOutreachEmailProps):
   const {
     domain,
     greeting,
-    signatureName,
-    signatureTagline,
     openingObservation,
     finding1,
     finding2,
@@ -334,8 +333,7 @@ export function buildAcquisitionPlainText(props: AcquisitionOutreachEmailProps):
     "",
     REPLY_HINT,
     "",
-    signatureName,
-    signatureTagline,
+    ...mailClosing.split("\n"),
     "",
     site.email,
     new URL(site.url).hostname,

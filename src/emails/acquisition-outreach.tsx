@@ -1,4 +1,5 @@
 import { Body, Button, Container, Head, Html, Link, Preview, Section, Text } from "react-email";
+import { mailClosing } from "@/lib/acquisition/angles";
 import { site } from "@/lib/site";
 import {
   CHOICE_INTRO,
@@ -175,8 +176,6 @@ export function AcquisitionOutreachEmail(input: AcquisitionOutreachEmailProps) {
   const {
     domain,
     greeting,
-    signatureName,
-    signatureTagline,
     openingObservation,
     finding1,
     finding2,
@@ -240,8 +239,11 @@ export function AcquisitionOutreachEmail(input: AcquisitionOutreachEmailProps) {
 
           <Text style={styles.replyText}>{REPLY_HINT}</Text>
 
-          <Text style={styles.signature}>{signatureName}</Text>
-          <Text style={styles.tagline}>{signatureTagline}</Text>
+          {mailClosing.split("\n").map((line) => (
+            <Text key={line} style={line === "Groet," ? styles.paragraph : styles.signature}>
+              {line}
+            </Text>
+          ))}
 
           <Section style={styles.footer}>
             <Text style={styles.footerText}>{site.email}</Text>

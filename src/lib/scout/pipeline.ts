@@ -176,6 +176,7 @@ async function finishLeadWithoutWebsite(record: ScoutLead) {
   });
   await linkProspectWithoutWebsite(record);
   const letter = buildPersonalApproachLetter({
+    signal: record.note?.match(/#(?:4daagse|vierdaagse|reviews|social|verhuur|tickets|handwerk)\b/gi)?.join(" "),
     companyName: record.company_name,
     domain: null,
     place: record.city,

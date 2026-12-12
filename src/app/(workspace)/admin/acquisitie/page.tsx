@@ -1,3 +1,4 @@
+import { ScoutBoard } from "./scout-board";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro } from "@/components/workspace/page-frame";
@@ -51,6 +52,7 @@ export default async function AcquisitionOverviewPage({
         }
       />
       <EmailModeBanner mode={mode} testTo={settings.testEmail} />
+      {configured && !q && filter === "alles" ? <ScoutBoard /> : null}
 
       {!configured ? (
         <EmptyState

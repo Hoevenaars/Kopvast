@@ -1,4 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { copyIssues, matchingAngle, angles, stopLine } from "./acquisition/angles";
+import { acquisitionMailMeta, reserveReasonText } from "./acquisition/strategy";
+import { site } from "./site";
 import { Resend } from "resend";
 import { fromAddress } from "./email";
 import { refreshClient } from "./refresh";
@@ -102,6 +105,11 @@ export function evaluatePreSend(input: {
   if (input.mail && !input.mail.body_text?.trim()) issues.push({ code: "missing_body", message: "De mail heeft geen inhoud." });
   if (input.mail?.body_text && findDuplicatedAcquisitionContent(input.mail.body_text)) {
     issues.push({ code: "duplicated_content", message: DUPLICATE_EMAIL_CONTENT_ERROR });
+  }
+  if (input.live && input.mail) {
+    for (const message of copyIssues(input.mail.subject ?? "", input.mail.body_text ?? "")) {
+      issues.push({ code: "copy", message });
+    }
   }
   const used = input.mail?.findings_used;
   const hasFindings = Array.isArray(used) ? used.length > 0 : Boolean(used);
@@ -790,6 +798,16 @@ export async function saveProspectMailDraft(input: {
   return { ok: true as const };
 }
 
+async function reserveV2(db: SupabaseClient, pid: string, mid: string, recipient: string, phase: string) {
+  if (process.env.SCOUT_V2_READY !== "1" || (process.env.SCOUT_REPLY_SECRET?.length ?? 0) < 32) return "live_paused";
+  const { data, error } = await db.rpc("scout_v2_claim", { pid, mid, recipient, phase_in: phase });
+  if (error) {
+    console.error("[kopvast] scout_v2_claim", error.message);
+    return "database";
+  }
+  return data === "ok" ? null : String(data);
+}
+
 async function sendViaResend(input: {
   to: string;
   subject: string;
@@ -808,7 +826,7 @@ async function sendViaResend(input: {
       subject: input.subject,
       html: input.html,
       text: input.text,
-      replyTo: input.replyTo,
+      replyTo: input.replyTo || site.email,
     },
     { idempotencyKey: input.idempotencyKey }
   );
@@ -821,7 +839,8 @@ export async function sendProspectTestMail(input: { prospectId: string; mailId: 
   if (!supabase) return { ok: false as const, message: "Website Refresh is niet geconfigureerd." };
   const detail = await loadProspectDetail(input.prospectId);
   if (!detail) return { ok: false as const, message: "Prospect niet gevonden." };
-  const mail = detail.mails.find((item) => item.id === input.mailId) ?? detail.mail;
+  const mail = detail.mails.find((item) => item.id === input.mailId);
+  if (!mail) return { ok:false as const, message:"Concept niet gevonden." };
   const issues = evaluatePreSend({ prospect: detail, mail, live: false }).filter(
     (item) => !["duplicate_send", "auto_blocked", "contact_rule"].includes(item.code)
   );
@@ -922,7 +941,8 @@ export async function sendProspectLiveMail(input: {
   if (!supabase) return { ok: false as const, message: "Website Refresh is niet geconfigureerd." };
   const detail = await loadProspectDetail(input.prospectId);
   if (!detail) return { ok: false as const, message: "Prospect niet gevonden." };
-  const mail = detail.mails.find((item) => item.id === input.mailId) ?? detail.mail;
+  const mail = detail.mails.find((item) => item.id === input.mailId);
+  if (!mail) return { ok:false as const, message:"Concept niet gevonden." };
   const issues = evaluatePreSend({ prospect: detail, mail, live: true });
   if (issues.length) return { ok: false as const, message: issues[0].message };
   if (!isShortAcquisitionKind(mail?.kind) && containsInternalAcquisitionInstruction(mail?.body_text ?? "")) {
@@ -946,6 +966,13 @@ export async function sendProspectLiveMail(input: {
   const settings = await resolveEmailSettings();
   const recipient = recipientForMode(intended, settings.mode, settings.testEmail);
   const shortFollowUp = isShortAcquisitionKind(mail?.kind);
+  if (recipient.mode === "LIVE") {
+    if (/#geenfit\b/i.test(detail.notes??"")) return {ok:false as const,message:"Dossier staat op geen fit."};
+    if (mail.status !== "draft" || !mail.body_text?.includes(stopLine)) return {ok:false as const, message:"Controleer de conceptstatus en voeg de afmeldzin toe."};
+    if (!shortFollowUp && !input.humanReviewed) return {ok:false as const,message:"Bevestig de beoordeling van het concept."};
+    const reason=await reserveV2(supabase,detail.id,mail.id,intended,shortFollowUp?"manual":"first");
+    if(reason) return {ok:false as const,message:reserveReasonText(reason)};
+  }
   const idempotencyKey = shortFollowUp ? `acquisition-manual/${mail!.id}` : `acquisition-outreach/${mail!.id}`;
 
   const { data: locked, error: lockError } = await supabase
@@ -1107,6 +1134,7 @@ export async function sendProspectLiveMail(input: {
       to: recipient.to,
       intended,
       source: mail!.prompt_version ?? null,
+      ...acquisitionMailMeta(text),
     },
   });
   if (shortFollowUp) {
@@ -1272,13 +1300,13 @@ export async function sendAutomaticFollowUp(prospectId: string) {
   const now = new Date().toISOString();
   const { data: existing } = await supabase
     .from("email_messages")
-    .select("id, status, send_locked_at")
+    .select("id, status, send_locked_at, body_text")
     .eq("idempotency_key", key)
     .maybeSingle();
 
   let mailId = existing?.id ? String(existing.id) : "";
   if (existing && ["sent", "delivered"].includes(String(existing.status))) {
-    await finishAutomaticFollowUp(detail, mailId, null);
+    await finishAutomaticFollowUp(detail, mailId, null, acquisitionMailMeta(String(existing.body_text ?? "")));
     return { ok: true as const, prospectId, skippedDuplicate: true as const };
   }
   if (existing?.status === "queued" && existing.send_locked_at) {
@@ -1293,9 +1321,20 @@ export async function sendAutomaticFollowUp(prospectId: string) {
     return { ok: true as const, prospectId, skipped: "missing_email" };
   }
   const recipient = recipientForMode(intended, settings.mode, settings.testEmail);
-  const priorMail = detail.mails.find((item) => item.kind === "acquisition_outreach" && item.body_text?.trim());
+  const priorMail = detail.mails.find((item) => item.kind === "acquisition_outreach" && item.sent_at);
+  if (!priorMail || !["sent", "delivered"].includes(priorMail.status) ||
+      priorMail.email_mode !== recipient.mode || normalizeEmail(priorMail.to_email || "") !== normalizeEmail(recipient.to) ||
+      normalizeEmail(priorMail.intended_to_email || priorMail.to_email || "") !== intended ||
+      !isEmail(intended) || !CONTACT_STATUSES_ALLOWED_TO_SEND.includes(detail.contact_status)) {
+    await cancelPendingAutoFollowUp(detail.id, "contact_changed");
+    return { ok: true as const, prospectId, skipped: "contact_changed" };
+  }
+  if(recipient.mode === "LIVE" && (!priorMail.body_text?.includes(stopLine) || process.env.SCOUT_AUTO_READY!=="1" || /#geenfit\b/i.test(detail.notes??""))) {
+    return {ok:true as const,prospectId,skipped:"review_required"};
+  }
+  const angle = matchingAngle(priorMail.body_text ?? "");
   const noWebsite = !detail.website_url?.trim();
-  const subject = noWebsite
+  const subject = angle ? angles[angle].title : noWebsite
     ? `Nog even over ${detail.company_name?.trim() || "jullie bedrijf"}`
     : `Nog even over ${detail.domain}`;
   const body = buildAutoFollowUpBody({
@@ -1354,7 +1393,10 @@ export async function sendAutomaticFollowUp(prospectId: string) {
   if (!fresh) return { ok: false as const, prospectId, message: "Prospect niet gevonden." };
   const freshFlags = await loadFollowUpCommercialFlags(fresh.id, fresh.inbound_lead_id);
   if ("error" in freshFlags) return { ok: false as const, prospectId, message: freshFlags.error, retry: true as const };
-  const freshReason = followUpBlockReason(snapshotFromDetail(fresh, freshFlags));
+  const freshReason = followUpBlockReason(snapshotFromDetail(fresh, freshFlags)) ||
+    (!CONTACT_STATUSES_ALLOWED_TO_SEND.includes(fresh.contact_status) ||
+      normalizeEmail(fresh.contact?.email || "") !== intended || fresh.contact?.id !== detail.contact?.id ||
+      copyIssues(subject, body).length > 0 ? "contact_or_copy_changed" : null);
   if (freshReason) {
     if (freshReason !== "already_sent") {
       await supabase
@@ -1395,6 +1437,14 @@ export async function sendAutomaticFollowUp(prospectId: string) {
     return { ok: false as const, prospectId, message: failed.message };
   }
 
+  if(recipient.mode==="LIVE"){
+    const reason=await reserveV2(supabase,fresh.id,mailId,intended,"auto");
+    if(reason){
+      await supabase.from("email_messages").update({status:"cancelled",send_locked_at:null,last_error:reserveReasonText(reason)}).eq("id",mailId).eq("status","queued");
+      await cancelPendingAutoFollowUp(fresh.id,reserveReasonText(reason));
+      return {ok:true as const,prospectId,skipped:reason};
+    }
+  }
   const sent = await sendViaResend({ to: recipient.to, subject, html, text, idempotencyKey: key });
   if (!sent.ok) {
     await supabase
@@ -1429,11 +1479,16 @@ export async function sendAutomaticFollowUp(prospectId: string) {
       updated_at: new Date().toISOString(),
     })
     .eq("id", mailId);
-  await finishAutomaticFollowUp(fresh, mailId, sent.id ?? null);
+  await finishAutomaticFollowUp(fresh, mailId, sent.id ?? null, acquisitionMailMeta(text));
   return { ok: true as const, prospectId, sent: true as const };
 }
 
-async function finishAutomaticFollowUp(detail: ProspectDetail, mailId: string, resendId: string | null) {
+async function finishAutomaticFollowUp(
+  detail: ProspectDetail,
+  mailId: string,
+  resendId: string | null,
+  mailMeta: ReturnType<typeof acquisitionMailMeta>
+) {
   const supabase = refreshClient();
   if (!supabase) return;
   const now = new Date().toISOString();
@@ -1462,7 +1517,7 @@ async function finishAutomaticFollowUp(detail: ProspectDetail, mailId: string, r
       prospectId: detail.id,
       eventType: ACTIVITY.AUTO_FOLLOW_UP_SENT,
       actorType: "system",
-      metadata: { mailId, resendId },
+      metadata: { mailId, resendId, ...mailMeta },
     });
     if (stillQuiet) {
       await logProspectActivity(supabase, {

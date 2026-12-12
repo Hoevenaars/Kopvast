@@ -7,7 +7,7 @@ import {
 } from "@/emails/acquisition-outreach-copy";
 import { acquisitionChoiceUrls } from "@/lib/acquisition-start";
 import { WEBSITE_LIST_PRICE_EX_VAT } from "@/lib/products";
-import { site } from "@/lib/site";
+import { mailClosing } from "@/lib/acquisition/angles";
 
 export const UNREACHABLE_SITE_PROMPT_VERSION = "kopvast-unreachable-site-v1";
 export const UNREACHABLE_SITE_TEMPLATE_VERSION = "unreachable-site-v1";
@@ -48,8 +48,7 @@ export function buildUnreachableSiteMail(input: { domain: string; companyName?: 
     "",
     REPLY_HINT,
     "",
-    site.name,
-    site.tagline,
+    mailClosing,
   ].join("\n");
 
   return {

@@ -68,7 +68,7 @@ test("acquisitieconcept gebruikt notitie als context, niet als feit", () => {
   });
   assert.match(copy.why_interesting, /Persoonlijke observatie/);
   assert.doesNotMatch(copy.draftMessage, /showroom/);
-  assert.match(copy.draftMessage, /Zal ik een keer kort laten zien/);
+  assert.match(copy.draftMessage, /Zal ik een korte voorbeeldtekst voor die eerste pagina mailen/);
   assert.doesNotMatch(copy.draftMessage, /€|995|korting|pakket/i);
   assert.doesNotMatch(copy.draftMessage, /wij maken websites en willen graag kennismaken/i);
 });
@@ -219,7 +219,7 @@ test("bedrijf zonder website krijgt een mail zonder scan, score of prijs", async
   assert.equal(await latestScan(lead.id), null);
   const draft = await getDraft(lead.id);
   assert.match(draft?.message ?? "", /^Hoi Jan,/);
-  assert.match(draft?.message ?? "", /nog geen eigen website/i);
+  assert.match(draft?.message ?? "", /één pagina/i);
   assert.equal(containsInternalAcquisitionInstruction(draft?.message ?? ""), false);
   assert.doesNotMatch(draft?.message ?? "", /€|995|1\.495|lighthouse|opportunity score/i);
   const duplicate = await findLeadWithoutWebsite(user.id, "bakkerij-test@example.com", "Bakkerij Zonder Site");

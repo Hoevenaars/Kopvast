@@ -37,7 +37,7 @@ test("twee aangeklikte redenen worden een gewone acquisitiemail", () => {
     fit: "REVIEW_REQUIRED",
     findings,
   });
-  assert.match(mail.body, /Zal ik een keer kort laten zien/);
+  assert.match(mail.body, /Zal ik een korte voorbeeldtekst voor die eerste pagina mailen/);
   assert.doesNotMatch(mail.body, /€|kort bekeken|Twee dingen vielen direct op/);
   assert.equal(mail.findingsUsed.length, 2);
   assert.equal(isUnreachableSiteMail(mail.body), false);

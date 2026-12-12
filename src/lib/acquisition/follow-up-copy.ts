@@ -1,14 +1,10 @@
 import { MORE_INFO_CTA_LABEL, PROPOSAL_CTA_LABEL } from "@/emails/acquisition-outreach-copy";
+import { mailClosing } from "@/lib/acquisition/angles";
 import { splitMailParagraphs } from "@/lib/mail-body";
 import { site } from "@/lib/site";
 
 export function mailHasClosingSignature(body: string) {
-  return splitMailParagraphs(body).some((block) =>
-    block.split(/\n/).some((line) => {
-      const trimmed = line.trim();
-      return trimmed === site.name || trimmed === site.tagline;
-    })
-  );
+  return body.includes(mailClosing);
 }
 
 export function followUpPlainText(body: string, choiceAUrl?: string | null, choiceBUrl?: string | null) {
@@ -27,7 +23,7 @@ export function followUpPlainText(body: string, choiceAUrl?: string | null, choi
     lines.push(block, "");
   }
   if (!mailHasClosingSignature(body)) {
-    lines.push(site.name, site.tagline, "");
+    lines.push(...mailClosing.split("\n"), "");
   }
   return lines.join("\n").trim();
 }

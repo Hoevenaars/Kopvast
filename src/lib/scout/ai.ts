@@ -1,3 +1,4 @@
+import { scoutTags } from "../acquisition/angles";
 import { buildPersonalApproachLetter } from "@/lib/acquisition/outreach-policy";
 import type { OfferEvidence } from "@/lib/acquisition/special-offer-rules";
 import type { ScoutFinding, ScoutOpportunity } from "./types";
@@ -81,12 +82,15 @@ function clamp(value: unknown, fallback: number) {
 }
 
 function centralAcquisitionDraft(input: {
+  note:string|null;
+  facts: PageFacts;
   companyName: string | null;
   domain: string;
   place?: string | null;
   contentEvidence?: OfferEvidence[];
 }) {
   const letter = buildPersonalApproachLetter({
+    signal: [scoutTags(input.note), input.facts.title, input.facts.h1, input.facts.description].join(" "),
     companyName: input.companyName,
     domain: input.domain,
     place: input.place,
@@ -120,6 +124,8 @@ export function fallbackCommercialCopy(input: {
       : { title: "Contactroute", detail: "Bezoekers hebben nu geen vanzelfsprekende manier om contact te zoeken." },
   ].slice(0, 3);
   const draft = centralAcquisitionDraft({
+      note: input.note,
+      facts: input.facts,
     companyName: input.companyName,
     domain: input.domain,
     place: input.place,
@@ -248,6 +254,8 @@ export async function analyseScoutLead(input: {
     );
     const city = typeof parsed.city === "string" ? parsed.city : input.place ?? null;
     const draft = centralAcquisitionDraft({
+      note: input.note,
+      facts: input.facts,
       companyName: input.companyName,
       domain: input.domain,
       place: city,

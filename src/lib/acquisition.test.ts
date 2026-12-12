@@ -123,10 +123,10 @@ test("acquisitiemail gebruikt findings en vermijdt verboden claims", () => {
     fit: "STANDARD_FIT",
     findings,
   });
-  assert.equal(mail.subject, "Even gekeken naar nova-advies.nl");
+  assert.equal(mail.subject, "Een idee voor de startpagina · Nova Advies");
   assert.match(mail.body, /Goedendag/);
-  assert.match(mail.body, /Ik kwam Nova Advies tegen/);
-  assert.match(mail.body, /Zal ik een keer kort laten zien/);
+  assert.match(mail.body, /voorbeeld van je werk/);
+  assert.match(mail.body, /Zal ik een korte voorbeeldtekst/);
   assert.doesNotMatch(mail.body, /€|995|1[.,]495|korting|pakket/i);
   assert.doesNotMatch(mail.body, /heb de website kort bekeken/);
   assert.doesNotMatch(mail.body, /Twee dingen vielen direct op/);
@@ -569,10 +569,10 @@ test("acquisitiemail voor Persingen is persoonlijk en minimaal", async () => {
       },
     ],
   });
-  assert.equal(mail.subject, "Even gekeken naar kerkjepersingen.nl");
+  assert.equal(mail.subject, "Een idee voor de startpagina · Kerkje van Persingen");
   assert.match(mail.body, /Kerkje van Persingen/);
-  assert.match(mail.body, /bijzondere of historische plek/);
-  assert.match(mail.body, /Zal ik een keer kort laten zien/);
+  assert.match(mail.body, /karakteristieke locatie/);
+  assert.match(mail.body, /Zal ik een korte voorbeeldtekst/);
   assert.equal(mail.approach.openingAxis, "content");
   assert.equal(mail.approach.contentReason, "HERITAGE_SPECIAL_PLACE");
   assert.equal(mail.approach.geographicReason, "BERG_EN_DAL");
@@ -587,7 +587,7 @@ test("acquisitiemail voor Persingen is persoonlijk en minimaal", async () => {
     body: mail.body,
   });
   assert.match(prepared.html, /KOPVAST/);
-  assert.match(prepared.html, /bijzondere of historische plek/);
+  assert.match(prepared.html, /karakteristieke locatie/);
   assert.doesNotMatch(prepared.html, /€995|prijs=995|Twee dingen vielen direct op/);
   assert.doesNotMatch(prepared.html, /Newsreader/);
   const visible = visibleEmailTextFromHtml(prepared.html);

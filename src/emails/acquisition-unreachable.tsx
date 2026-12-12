@@ -1,4 +1,5 @@
 import { Body, Button, Container, Head, Html, Link, Preview, Section, Text } from "react-email";
+import { mailClosing } from "@/lib/acquisition/angles";
 import { site } from "@/lib/site";
 import {
   CHOICE_INTRO,
@@ -152,7 +153,7 @@ export function AcquisitionUnreachableEmail({
   );
   const offerIndex = blocks.findIndex((item) => /complete Kopvast Website kost/i.test(item));
   const visible = blocks.filter((item, index) => {
-    if (skip.has(item)) return false;
+    if (skip.has(item) || item.includes(mailClosing)) return false;
     if (index === offerIndex) return false;
     return true;
   });
@@ -190,8 +191,11 @@ export function AcquisitionUnreachableEmail({
             </Button>
           </Section>
           <Text style={styles.replyText}>{REPLY_HINT}</Text>
-          <Text style={styles.signature}>{site.name}</Text>
-          <Text style={styles.tagline}>{site.brand.merkregel}</Text>
+          {mailClosing.split("\n").map((line) => (
+            <Text key={line} style={line === "Groet," ? styles.paragraph : styles.signature}>
+              {line}
+            </Text>
+          ))}
           <Section style={styles.footer}>
             <Text style={styles.footerText}>{site.email}</Text>
             <Text style={styles.footerText}>
