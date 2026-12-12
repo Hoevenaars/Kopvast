@@ -407,3 +407,60 @@
     transition: none;
   }
 }
+
+
+/* Vierdaagse Logeren: deze film bevat cijfers, labels en UI tot aan de
+   onderrand. Toon het 16:9-kader volledig; laat de bestaande Kerklichtfilm
+   en de foto/plattegrond-behandeling van de andere cases ongemoeid. */
+.slide[data-project="vierdaagse-logeren"] .film {
+  top: clamp(0.75rem, 2vw, 2rem);
+  right: clamp(0.75rem, 2vw, 2rem);
+  left: clamp(0.75rem, 2vw, 2rem);
+  width: auto;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-kv-papier) 20%, transparent);
+  border-radius: 0.5rem;
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 35%);
+}
+
+.slide[data-project="vierdaagse-logeren"] .filmPoster {
+  background: #0c211d;
+}
+
+.slide[data-project="vierdaagse-logeren"] .poster,
+.slide[data-project="vierdaagse-logeren"] .film video {
+  object-fit: contain;
+  object-position: center;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.slide[data-project="vierdaagse-logeren"] .film::before,
+.slide[data-project="vierdaagse-logeren"] .film::after {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .slide[data-project="vierdaagse-logeren"] .film {
+    left: auto;
+    width: min(73%, 50rem);
+  }
+}
+
+@media (min-width: 1100px) {
+  .slide[data-project="vierdaagse-logeren"] .film {
+    width: min(54%, 58rem);
+  }
+}
+
+/* Bij een laag mobiel scherm blijft het kader boven de vaste bediening. */
+@media (max-width: 767px) and (max-height: 720px) {
+  .slide[data-project="vierdaagse-logeren"] .film {
+    right: auto;
+    left: 50%;
+    width: min(calc(100% - 1.5rem), 21rem);
+    transform: translateX(-50%);
+  }
+}

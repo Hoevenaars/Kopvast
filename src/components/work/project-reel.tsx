@@ -93,9 +93,26 @@ function ReelFilmPlayer({ film }: { film: ReelFilm }) {
   );
 }
 
-function ReelFilm({ film, play }: { film: ReelFilm; play: boolean }) {
-  if (!play) return null;
-  return <ReelFilmPlayer film={film} />;
+function ReelFilm({ film, play, fullFrame = false }: { film: ReelFilm; play: boolean; fullFrame?: boolean }) {
+  if (!fullFrame) return play ? <ReelFilmPlayer film={film} /> : null;
+
+  // Ook bij verminderde beweging, databesparing of vertraagd laden is de
+  // Vierdaagse-productinterface zichtbaar, zonder een video te downloaden.
+  return (
+    <>
+      <div className={`${styles.film} ${styles.filmPoster}`}>
+        <Image
+          src={film.poster}
+          alt=""
+          fill
+          sizes="(min-width: 1100px) 55vw, (min-width: 768px) 75vw, 95vw"
+          className={styles.poster}
+          draggable={false}
+        />
+      </div>
+      {play ? <ReelFilmPlayer film={film} /> : null}
+    </>
+  );
 }
 
 function SystemSteps({ steps }: { steps: readonly string[] }) {
@@ -288,6 +305,7 @@ export function ProjectReel({ slides }: { slides: readonly ReelSlide[] }) {
               id={`project-${item.slug}`}
               className={styles.slide}
               data-active={active}
+              data-project={item.slug}
               aria-hidden={!active}
               inert={!active}
             >
@@ -301,7 +319,13 @@ export function ProjectReel({ slides }: { slides: readonly ReelSlide[] }) {
                 className={styles.photo}
                 style={{ objectPosition: item.position }}
               />
-              {item.film ? <ReelFilm film={item.film} play={active && playFilm} /> : null}
+              {item.film ? (
+                <ReelFilm
+                  film={item.film}
+                  play={active && playFilm}
+                  fullFrame={item.slug === "vierdaagse-logeren"}
+                />
+              ) : null}
               {item.steps ? <SystemSteps steps={item.steps} /> : null}
               {item.map ? <PitchField /> : null}
               <div className={styles.scrim} data-side={item.steps || item.map ? "right" : undefined} />

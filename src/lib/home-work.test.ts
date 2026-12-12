@@ -38,7 +38,19 @@ test("de homepage-carrousel toont de vier projecten met caselink", () => {
     slides.map((slide) => slide.href),
     slides.map((slide) => `/werk/${slide.slug}`)
   );
-  assert.equal(slides.filter((slide) => slide.film).map((slide) => slide.slug).join(), "kerklicht");
+  assert.deepEqual(
+    slides.filter((slide) => slide.film).map((slide) => slide.slug),
+    ["kerklicht", "vierdaagse-logeren"]
+  );
+  const kerklicht = slides.find((slide) => slide.slug === "kerklicht");
+  assert.ok(kerklicht?.film?.sources.every((source) => source.src.includes("/kerklicht/")));
+  const vierdaagse = slides.find((slide) => slide.slug === "vierdaagse-logeren");
+  assert.ok(vierdaagse);
+  assert.equal(vierdaagse.steps, undefined);
+  assert.deepEqual(
+    vierdaagse.film?.sources.map((source) => source.src),
+    ["/video/showcases/vierdaagse-logeren/carousel.mp4", "/video/showcases/vierdaagse-logeren/carousel.mp4"]
+  );
   assert.equal(slides.filter((slide) => slide.map).length, 1);
   assert.ok(slides.every((slide) => slide.image.endsWith(".webp")));
 });
