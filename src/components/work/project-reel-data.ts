@@ -72,12 +72,12 @@ function filmOf(item: PracticeCase): ReelFilm | undefined {
   if (!item.showcase) return undefined;
   const { poster, width, height, sources } = item.showcase;
   if (item.slug === "vierdaagse-logeren" || item.slug === "kerkje-van-persingen") {
-    // De korte, apart gemonteerde films passen exact in de 8-seconden-carrousel.
+    // Eigen carousel-video én poster per project. De detailfilm blijft ongewijzigd.
     const src = `/video/showcases/${item.slug}/carousel.mp4`;
     return {
-      poster: item.slug === "kerkje-van-persingen" ? "/video/showcases/kerkje-van-persingen/carousel-poster.webp" : poster,
-      width,
-      height,
+      poster: `/video/showcases/${item.slug}/carousel-poster.webp`,
+      width: 1440,
+      height: 810,
       sources: [
         { src, type: "video/mp4", media: "(max-width: 767px)" },
         { src, type: "video/mp4", media: "(min-width: 768px)" },

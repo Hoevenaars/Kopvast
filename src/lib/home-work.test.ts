@@ -49,6 +49,8 @@ test("de homepage-carrousel toont de vier projecten met caselink", () => {
   assert.ok(kerkje);
   assert.equal(kerkje.steps, undefined);
   assert.equal(kerkje.film?.poster, "/video/showcases/kerkje-van-persingen/carousel-poster.webp");
+  assert.equal(kerkje.film?.width, 1440);
+  assert.equal(kerkje.film?.height, 810);
   assert.deepEqual(
     kerkje.film?.sources.map((source) => source.src),
     ["/video/showcases/kerkje-van-persingen/carousel.mp4", "/video/showcases/kerkje-van-persingen/carousel.mp4"]
@@ -66,7 +68,9 @@ test("de homepage-carrousel toont de vier projecten met caselink", () => {
   const vierdaagse = slides.find((slide) => slide.slug === "vierdaagse-logeren");
   assert.ok(vierdaagse);
   assert.equal(vierdaagse.steps, undefined);
-  assert.equal(vierdaagse.film?.poster, "/video/showcases/vierdaagse-logeren/poster.webp");
+  assert.equal(vierdaagse.film?.poster, "/video/showcases/vierdaagse-logeren/carousel-poster.webp");
+  assert.equal(vierdaagse.film?.width, 1440);
+  assert.equal(vierdaagse.film?.height, 810);
   assert.deepEqual(
     vierdaagse.film?.sources.map((source) => source.src),
     ["/video/showcases/vierdaagse-logeren/carousel.mp4", "/video/showcases/vierdaagse-logeren/carousel.mp4"]
