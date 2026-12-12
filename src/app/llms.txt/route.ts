@@ -34,11 +34,12 @@ export function GET() {
     ...homeFaq.flatMap((item) => [`### ${item.question}`, item.answer, ""]),
     "## Werk",
     ...practiceCases.map(
-      (item) => `- [${item.name}](${url(casePath(item.slug))}): ${item.title} Live: ${item.liveUrl}`
+      (item) => `- [${item.name}](${url(casePath(item.slug))}): ${item.delivered}${item.note ? ` ${item.note}` : ""} Live: ${item.liveUrl}`
     ),
     `- Overzicht: ${url(routes.werk)}`,
     "",
     "## Belangrijke pagina's",
+    `- [Vast pakket of maatwerk](${url(routes.maatwerk)}): een contactformulier valt binnen het pakket. Reserveringen en klantomgevingen vragen maatwerk.`,
     `- [Websitecheck](${url(routes.check)}): gratis check van de openbare homepage, maximaal drie aandachtspunten.`,
     `- [Werkwijze](${url(routes.werkwijze)})`,
     `- [Over Kopvast](${url(routes.over)})`,

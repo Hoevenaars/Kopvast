@@ -1,3 +1,5 @@
+import { ArrowUpRight } from "lucide-react";
+import { reelSlides } from "@/components/work/project-reel-data";
 import Image from "next/image";
 import Link from "next/link";
 import { casePath, type PracticeCase } from "@/lib/site";
@@ -27,15 +29,32 @@ export function CaseShot({
   );
 }
 
+const stories: Record<string, [string, string, string]> = {
+  "kerklicht": ["Concerten","Ticketverkoop","Een bezoeker kiest een stoel tussen de kaarsen en betaalt online. Bij de deur scant de organisatie de QR-code op het ticket."],
+  "kerkje-van-persingen": ["Cultuur","Verhuur","Een kunstenaar vraagt een expositieweekend aan. Het bestuur regelt de beoordeling, het contract en de facturen op één plek."],
+  "buitengast": ["Camping","Reserveringen","Een wandelaar kiest een plek op de campingkaart. Na betaling volgt de bevestiging en ziet de beheerder welke plekken nog vrij zijn."],
+  "vierdaagse-logeren": ["Toerisme","Vraag en aanbod","Een loper geeft één keer door waar en met hoeveel mensen hij wil overnachten. Verhuurders kunnen daarop reageren met een passend aanbod."],
+};
+
 export function CaseSummary({ item }: { item: PracticeCase }) {
+  const frame = reelSlides().find((slide) => slide.slug === item.slug);
+  const [sector, service, story] = stories[item.slug] ?? [item.sector, "Project", item.title];
   return (
-    <Link href={casePath(item.slug)} className="group flex flex-col gap-4">
-      <CaseShot item={item} />
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-3xl font-extrabold tracking-[-0.02em]">{item.name}</h2>
-        <span className="kv-label text-kv-zacht">{item.sector}</span>
+    <Link href={casePath(item.slug)} className="folio">
+      {frame ? (
+        <div className="folio-art">
+          <Image fill src={frame.image} alt={frame.alt} sizes="(min-width: 1440px) 810px, (min-width: 896px) 58vw, 100vw"
+            style={{ objectPosition: frame.position }} className="folio-photo" />
+          <Image src={item.images.mobile} alt={item.images.altMobile} width={390} height={844}
+            sizes="(min-width: 896px) 250px, 40vw" className="folio-screen" />
+        </div>
+      ) : <CaseShot item={item} />}
+      <div className="folio-copy">
+        <div className="folio-meta"><b>{sector}</b><i aria-hidden />{service}</div>
+        <h2>{item.name}</h2>
+        <p>{story}</p>
+        <span className="folio-go">Bekijk project <ArrowUpRight aria-hidden size={20} /></span>
       </div>
-      <p className="text-lg leading-7 text-kv-zacht">{item.title}</p>
     </Link>
   );
 }

@@ -6,7 +6,7 @@ import { pageMeta, routes, site } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta(
   routes.check,
-  "Laat je site keuren",
+  "Gratis websitecheck voor je homepage",
   `Vul je websiteadres in. Je krijgt maximaal drie concrete aandachtspunten voor je homepage. Voor ondernemers in de ${site.regionLabel}.`
 );
 

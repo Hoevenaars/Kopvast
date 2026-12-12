@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDown, Check } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { CtaBand } from "@/components/cta-band";
 import { JsonLd } from "@/components/json-ld";
 import { KvButtonLink } from "@/components/kv/button";
@@ -14,7 +14,7 @@ import { audiences, cta, includedWebsite, pageMeta, processSteps, products, rout
 
 export const metadata: Metadata = pageMeta(
   routes.home,
-  `Merk en website laten maken in Arnhem en Nijmegen`,
+  `Merk, webdesign en automatisering | Arnhem en Nijmegen`,
   `Merk, website en de techniek erachter voor ondernemers in de ${site.regionLabel}. Vast websitepakket voor ${products.website.price} excl. btw, of maatwerk.`
 );
 
@@ -25,9 +25,9 @@ export default function HomePage() {
 
       {/* Hero */}
       <section className="kv-container">
-        <div className="grid items-stretch gap-10 pt-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-10">
-          <div className="flex flex-col justify-center py-6 lg:py-12">
-            <h1 className="kv-display text-[3.25rem] sm:text-7xl xl:text-[6.5rem]">
+        <div className="grid items-center gap-8 py-9 md:grid-cols-[1.08fr_1fr] md:gap-10 lg:py-14">
+          <div className="min-w-0">
+            <h1 className="kv-display text-[min(14vw,5.75rem)] md:text-[min(7.4vw,6.65rem)]">
               <span className="block overflow-hidden pb-[0.06em]">
                 <span className="kv-rise block" style={{ animationDelay: "0.2s" }}>Je bedrijf is</span>
               </span>
@@ -35,25 +35,24 @@ export default function HomePage() {
                 <span className="kv-rise block" style={{ animationDelay: "0.32s" }}>verder dan</span>
               </span>
               <span className="block overflow-hidden pb-[0.06em]">
-                <span className="kv-rise block" style={{ animationDelay: "0.44s" }}>je website.</span>
+                <span className="kv-rise block" style={{ animationDelay: "0.44s" }}>je website<span className="text-kv-kobalt">.</span></span>
               </span>
             </h1>
-            <p className="kv-fade mt-8 max-w-xl text-xl leading-8 md:text-[1.375rem] md:leading-9" style={{ animationDelay: "0.7s" }}>
+            <p className="kv-fade mt-6 max-w-[38ch] text-lg leading-relaxed text-pretty lg:text-xl" style={{ animationDelay: "0.25s" }}>
               {site.brand.onderregel}
             </p>
-            <div className="kv-fade mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={{ animationDelay: "0.85s" }}>
+            <div className="kv-fade mt-7 flex flex-wrap gap-3" style={{ animationDelay: "0.35s" }}>
               <KvButtonLink href={cta.project.href}>{cta.project.label}</KvButtonLink>
-              <KvButtonLink href="#werk" variant="outline" arrow="down">
-                Bekijk het werk
-              </KvButtonLink>
             </div>
           </div>
-          <KHeroWindow caption="Van ruw naar af · deze K is code" />
+          <KHeroWindow />
         </div>
-        <a href="#werk" className="mt-12 flex items-center justify-between border-t-2 border-kv-inkt py-5 text-2xl font-extrabold tracking-[-0.02em]">
-          Geselecteerd werk
-          <ArrowDown aria-hidden className="size-6" strokeWidth={2.25} />
-        </a>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-kv-inkt py-5">
+          <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">Geselecteerd werk</h2>
+          <Link href={routes.werk} className="inline-flex min-h-11 items-center gap-2 font-semibold hover:text-kv-kobalt">
+            Alle projecten <ArrowUpRight aria-hidden className="size-5" />
+          </Link>
+        </div>
       </section>
 
       {/* Werk */}
@@ -66,22 +65,17 @@ export default function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-8 border-t-2 border-kv-inkt pt-6">
           <h2 className="kv-display max-w-4xl text-[2.5rem] md:text-7xl">{site.brand.merkregel}</h2>
           <p className="max-w-sm text-lg leading-7 text-kv-zacht">
-            Eén partij voor alles wat je bedrijf online laat staan. Geen overdracht tussen ontwerper, bouwer en automatiseerder.
+            Van het logo op je offerte tot de bevestiging in de inbox van je klant. Wij ontwerpen en bouwen het samen met jou.
           </p>
         </div>
-        <ul className="mt-14 grid gap-6 md:grid-cols-3">
+        <ul className="mt-12 divide-y divide-kv-lijn border-y border-kv-lijn">
           {services.map((service, index) => (
-            <li key={service.href} className="flex flex-col bg-kv-vlak p-8">
-              <p className="kv-label text-kv-zacht">
-                0{index + 1} / {service.title}
-              </p>
-              <h3 className="mt-4 text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em]">{service.result}</h3>
-              <p className="mt-4 text-lg leading-7 text-kv-zacht">{service.text}</p>
-              <Link
-                href={service.href}
-                className="mt-auto pt-8 text-lg font-semibold text-kv-kobalt underline decoration-2 underline-offset-[6px]"
-              >
-                Meer over {service.title.toLowerCase()}
+            <li key={service.href}>
+              <Link href={service.href} className="group grid grid-cols-[1fr_auto] items-center gap-4 py-7 md:grid-cols-[3rem_1fr_1.2fr_auto] md:gap-8 md:py-10">
+                <span aria-hidden className="kv-label hidden text-kv-kobalt md:block">0{index + 1}</span>
+                <h3 className="text-3xl leading-none font-extrabold tracking-tight group-hover:text-kv-kobalt lg:text-5xl">{service.title}</h3>
+                <p className="col-span-2 text-lg leading-7 text-kv-zacht md:col-span-1">{service.result}</p>
+                <ArrowUpRight aria-hidden className="col-start-2 row-start-1 size-8 text-kv-kobalt md:col-start-4" />
               </Link>
             </li>
           ))}
@@ -130,10 +124,10 @@ export default function HomePage() {
         <div className="kv-container py-24 md:py-32">
           <div className="grid items-center gap-14 lg:grid-cols-2">
             <div>
-              <p className="kv-label text-kv-nacht-zacht">SVG / beeldmerk</p>
-              <h2 className="kv-display mt-5 text-[2.5rem] md:text-7xl">Deze site is het bewijs.</h2>
+              <p className="kv-label text-kv-nacht-zacht">Het beeldmerk</p>
+              <h2 className="kv-display mt-5 text-[2.5rem] md:text-7xl">Zo ontstaat de K.</h2>
               <p className="mt-7 max-w-lg text-xl leading-8 text-kv-nacht-zacht">
-                Geen template, geen paginabouwer. Zelfs de K is code. Wat je hier ziet, bouwt Kopvast ook voor jou.
+                De lijnen die je hier ziet, vormen de K bovenaan deze pagina. Dezelfde vorm geeft je daar een kijkje in ons werk.
               </p>
               <div className="mt-10">
                 <KCodeTyping />
@@ -149,14 +143,14 @@ export default function HomePage() {
       {/* Voor wie */}
       <section id="voor-wie" className="kv-container py-24 md:py-32">
         <div className="flex flex-wrap items-end justify-between gap-8 border-t-2 border-kv-inkt pt-6">
-          <h2 className="kv-display max-w-4xl text-[2.5rem] md:text-7xl">Topniveau is niet alleen voor grote bedrijven.</h2>
+          <h2 className="kv-display max-w-4xl text-[2.5rem] md:text-7xl">Waar loop je tegenaan?</h2>
           <p className="max-w-sm text-lg leading-7 text-kv-zacht">
-            Kopvast werkt voor ondernemers in de {site.regionLabel} die meer uit hun zaak willen halen. Herken je jezelf?
+            Kopvast werkt voor ondernemers in de {site.regionLabel}.
           </p>
         </div>
         <ul className="mt-14 grid gap-6 md:grid-cols-3">
           {audiences.map((item) => (
-            <li key={item.title} className="border-t-[6px] border-kv-kobalt bg-kv-vlak p-8">
+            <li key={item.title} className="border-t border-kv-lijn pt-6 md:pr-5">
               <h3 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em]">{item.title}</h3>
               <p className="mt-4 text-lg leading-7 text-kv-zacht">{item.text}</p>
             </li>

@@ -8,6 +8,33 @@ import { ProjectShowcase } from "@/components/work/project-showcase";
 import { breadcrumbJsonLd, jsonLdGraph } from "@/lib/seo";
 import { casePath, cta, pageMeta, practiceCase, practiceCases, site } from "@/lib/site";
 
+const caseMeta: Record<string, { topic: string; summary: string; href: string; label: string }> = {
+  "kerklicht": {
+    href: "/maatwerk",
+    label: "Bespreek een eigen ticketplatform",
+    topic: "Ticketplatform voor concerten",
+    summary: "Kopvast bouwde voor Kerklicht een ticketplatform waarop bezoekers zelf hun stoel kiezen en online betalen. Bij de ingang scant de organisatie de QR-code.",
+  },
+  "kerkje-van-persingen": {
+    href: "/automatisering",
+    label: "Bekijk hoe we aanvragen automatiseren",
+    topic: "Verhuur automatiseren",
+    summary: "Voor het Kerkje van Persingen koppelde Kopvast de aanvraag op de website aan de besluitvorming van het bestuur, het huurcontract en de facturatie.",
+  },
+  "buitengast": {
+    href: "/maatwerk",
+    label: "Vergelijk boekingssystemen en aanvraagformulieren",
+    topic: "Reserveringssysteem voor een camping",
+    summary: "Kopvast bouwde voor Buitengast een reserveringssysteem voor de Vierdaagsecamping. Gasten kiezen hun plek op de kaart, betalen online en krijgen een bevestiging.",
+  },
+  "vierdaagse-logeren": {
+    href: "/websites",
+    label: "Bekijk de mogelijkheden voor je website",
+    topic: "Platform voor verblijfsaanvragen",
+    summary: "Kopvast bouwde voor Vierdaagse Logeren een platform waarop wandelaars hun verblijfsvraag doorgeven en aanbieders zich apart kunnen aanmelden.",
+  },
+};
+
 export function generateStaticParams() {
   return practiceCases.map((item) => ({ slug: item.slug }));
 }
@@ -16,7 +43,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const item = practiceCase(slug);
   if (!item) return {};
-  return pageMeta(casePath(item.slug), `${item.name}`, `${item.title} ${item.sector}.`);
+  const meta = caseMeta[item.slug];
+  return pageMeta(casePath(item.slug), meta ? `${item.name} | ${meta.topic}` : item.name, meta?.summary ?? item.delivered);
 }
 
 export default async function CasePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -24,6 +52,8 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const item = practiceCase(slug);
   if (!item) notFound();
   const path = casePath(item.slug);
+  const meta = caseMeta[item.slug];
+  const summary = meta?.summary ?? item.delivered;
 
   return (
     <>
@@ -32,7 +62,17 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           breadcrumbJsonLd([
             { name: "Werk", path: "/werk" },
             { name: item.name, path },
-          ])
+          ]),
+          {
+            "@type": "WebPage",
+            "@id": `${site.url}${path}#webpage`,
+            url: `${site.url}${path}`,
+            name: `${item.name} | ${item.title}`,
+            description: summary,
+            isPartOf: { "@id": `${site.url}/#website` },
+            publisher: { "@id": `${site.url}/#organisatie` },
+            inLanguage: "nl-NL",
+          }
         )}
       />
       <article>
@@ -43,8 +83,8 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
             </Link>
           </p>
           <h1 className="kv-display mt-5 max-w-5xl text-[2.4rem] break-words md:text-7xl">{item.title}</h1>
-          <p className="mt-6 text-lg text-kv-zacht">{item.sector}</p>
-          <p className="mt-3 text-lg">{site.brand.merkregel}</p>
+          <p className="mt-6 text-lg text-kv-zacht">{item.name} · {item.sector}</p>
+          <p className="mt-3 max-w-2xl text-lg">{summary}</p>
         </header>
 
         <div className="kv-container mt-10">
@@ -85,6 +125,11 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
               >
                 Bekijk {item.name}
               </a>
+            </p>
+            <p className="mt-4">
+              <Link className="underline underline-offset-4" href={meta?.href ?? "/werk"}>
+                {meta?.label ?? "Bekijk alle projecten"}
+              </Link>
             </p>
           </div>
         </section>

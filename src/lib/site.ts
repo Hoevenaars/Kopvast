@@ -292,7 +292,7 @@ export const practiceCases: readonly PracticeCase[] = [
     features: ["Merkidentiteit en website", "Ticketplatform", "Interactieve stoelplattegrond", "Online betalingen", "QR-toegangscontrole", "Beheeromgeving"],
     tech: ["Astro", "Vercel", "Supabase", "Mollie", "Resend"],
     liveUrl: "https://www.kerklicht.nl",
-    note: "Kerklicht is een zelfstandig merk. Geen Lumos en geen Candlelight.",
+    note: "Kerklicht organiseert kaarslichtconcerten in het Kerkje van Persingen.",
     source: "Hoevenaars/kerklicht.nl",
     images: {
       desktop: "/images/cases/kerklicht/desktop.png",
