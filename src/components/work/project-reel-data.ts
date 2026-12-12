@@ -51,13 +51,25 @@ const frames = [
     image: "/images/work/vierdaagse.webp",
     alt: "Wandelgroep tijdens de Vierdaagse",
     position: "center 42%",
-    steps: ["Zoekvraag", "Toestemming", "Aanbod"],
   },
 ] as const;
 
 function filmOf(item: PracticeCase): ReelFilm | undefined {
   if (!item.showcase) return undefined;
   const { poster, width, height, sources } = item.showcase;
+  if (item.slug === "vierdaagse-logeren") {
+    // De korte, apart gemonteerde film past exact in de 8-seconden-carrousel.
+    const src = "/video/showcases/vierdaagse-logeren/carousel.mp4";
+    return {
+      poster,
+      width,
+      height,
+      sources: [
+        { src, type: "video/mp4", media: "(max-width: 767px)" },
+        { src, type: "video/mp4", media: "(min-width: 768px)" },
+      ],
+    };
+  }
   return { poster, width, height, sources };
 }
 

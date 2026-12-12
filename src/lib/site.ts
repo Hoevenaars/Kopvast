@@ -378,6 +378,22 @@ export const practiceCases: readonly PracticeCase[] = [
       altDesktop: "Homepage van Vierdaagse Logeren op een desktopscherm",
       altMobile: "Homepage van Vierdaagse Logeren op een telefoon",
     },
+    showcase: {
+      poster: "/video/showcases/vierdaagse-logeren/poster.webp",
+      width: 1440,
+      height: 810,
+      caption: "Van zoekvraag tot accommodatieaanbod. De matchingengine, aanbiedersreacties en het managementdashboard in deze film zijn onderdelen van het conceptplatform. De film gebruikt uitsluitend fictieve demogegevens; dit zijn geen live resultaten.",
+      chapters: [
+        { time: 0, label: "Leadformulier" },
+        { time: 3, label: "Accommodaties" },
+        { time: 5.6, label: "Matching" },
+        { time: 9.1, label: "Aanbiedersreactie" },
+        { time: 12.3, label: "Dashboard" },
+      ],
+      sources: [
+        { src: "/video/showcases/vierdaagse-logeren/desktop.mp4", type: "video/mp4" },
+      ],
+    },
   },
 ];
 
