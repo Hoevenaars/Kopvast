@@ -35,7 +35,6 @@ const frames = [
     image: "/images/work/kerkje.webp",
     alt: "Het Kerkje van Persingen in het landschap",
     position: "center 46%",
-    steps: ["Aanvraag", "Contract", "Factuur", "Mail"],
   },
   {
     slug: "buitengast",
@@ -57,11 +56,11 @@ const frames = [
 function filmOf(item: PracticeCase): ReelFilm | undefined {
   if (!item.showcase) return undefined;
   const { poster, width, height, sources } = item.showcase;
-  if (item.slug === "vierdaagse-logeren") {
-    // De korte, apart gemonteerde film past exact in de 8-seconden-carrousel.
-    const src = "/video/showcases/vierdaagse-logeren/carousel.mp4";
+  if (item.slug === "vierdaagse-logeren" || item.slug === "kerkje-van-persingen") {
+    // De korte, apart gemonteerde films passen exact in de 8-seconden-carrousel.
+    const src = `/video/showcases/${item.slug}/carousel.mp4`;
     return {
-      poster,
+      poster: item.slug === "kerkje-van-persingen" ? "/video/showcases/kerkje-van-persingen/carousel-poster.webp" : poster,
       width,
       height,
       sources: [
@@ -86,7 +85,6 @@ export function reelSlides(): ReelSlide[] {
       image: frame.image,
       alt: frame.alt,
       position: frame.position,
-      steps: "steps" in frame ? frame.steps : undefined,
       map: "map" in frame ? frame.map : undefined,
       film: filmOf(item),
     };

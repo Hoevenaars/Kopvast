@@ -97,7 +97,7 @@ function ReelFilm({ film, play, fullFrame = false }: { film: ReelFilm; play: boo
   if (!fullFrame) return play ? <ReelFilmPlayer film={film} /> : null;
 
   // Ook bij verminderde beweging, databesparing of vertraagd laden is de
-  // Vierdaagse-productinterface zichtbaar, zonder een video te downloaden.
+  // productinterface zichtbaar, zonder een video te downloaden.
   return (
     <>
       <div className={`${styles.film} ${styles.filmPoster}`}>
@@ -323,7 +323,7 @@ export function ProjectReel({ slides }: { slides: readonly ReelSlide[] }) {
                 <ReelFilm
                   film={item.film}
                   play={active && playFilm}
-                  fullFrame={item.slug === "vierdaagse-logeren"}
+                  fullFrame={item.slug === "vierdaagse-logeren" || item.slug === "kerkje-van-persingen"}
                 />
               ) : null}
               {item.steps ? <SystemSteps steps={item.steps} /> : null}

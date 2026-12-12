@@ -409,10 +409,10 @@
 }
 
 
-/* Vierdaagse Logeren: deze film bevat cijfers, labels en UI tot aan de
-   onderrand. Toon het 16:9-kader volledig; laat de bestaande Kerklichtfilm
-   en de foto/plattegrond-behandeling van de andere cases ongemoeid. */
-.slide[data-project="vierdaagse-logeren"] .film {
+/* Volledige 16:9-projectfilms: deze bevatten cijfers, labels en UI tot aan
+   de onderrand. Laat de bestaande Kerklichtfilm en Buitengast-plattegrond
+   ongemoeid. */
+.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .film {
   top: clamp(0.75rem, 2vw, 2rem);
   right: clamp(0.75rem, 2vw, 2rem);
   left: clamp(0.75rem, 2vw, 2rem);
@@ -425,42 +425,51 @@
   box-shadow: 0 1rem 3rem rgb(0 0 0 / 35%);
 }
 
-.slide[data-project="vierdaagse-logeren"] .filmPoster {
+.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .filmPoster {
   background: #0c211d;
 }
 
-.slide[data-project="vierdaagse-logeren"] .poster,
-.slide[data-project="vierdaagse-logeren"] .film video {
+.slide[data-project="kerkje-van-persingen"] .filmPoster {
+  background: #151b15;
+}
+
+.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .poster,
+.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .film video {
   object-fit: contain;
   object-position: center;
   -webkit-mask-image: none;
   mask-image: none;
 }
 
-.slide[data-project="vierdaagse-logeren"] .film::before,
-.slide[data-project="vierdaagse-logeren"] .film::after {
+.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .film::before,
+.slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .film::after {
   display: none;
 }
 
 @media (min-width: 768px) {
-  .slide[data-project="vierdaagse-logeren"] .film {
+  .slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .film {
     left: auto;
     width: min(73%, 50rem);
   }
 }
 
 @media (min-width: 1100px) {
-  .slide[data-project="vierdaagse-logeren"] .film {
+  .slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .film {
     width: min(54%, 58rem);
   }
 }
 
 /* Bij een laag mobiel scherm blijft het kader boven de vaste bediening. */
 @media (max-width: 767px) and (max-height: 720px) {
-  .slide[data-project="vierdaagse-logeren"] .film {
+  .slide:is([data-project="vierdaagse-logeren"], [data-project="kerkje-van-persingen"]) .film {
     right: auto;
     left: 50%;
     width: min(calc(100% - 1.5rem), 21rem);
     transform: translateX(-50%);
+  }
+
+  /* De kop van Kerkje is langer en raakt anders de onderrand van het kader. */
+  .slide[data-project="kerkje-van-persingen"] .film {
+    width: min(calc(100% - 1.5rem), 18.5rem);
   }
 }

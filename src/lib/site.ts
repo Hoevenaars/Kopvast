@@ -339,6 +339,24 @@ export const practiceCases: readonly PracticeCase[] = [
       altDesktop: "Homepage van Kerkje van Persingen op een desktopscherm",
       altMobile: "Homepage van Kerkje van Persingen op een telefoon",
     },
+    showcase: {
+      poster: "/video/showcases/kerkje-van-persingen/poster.webp",
+      width: 1440,
+      height: 810,
+      caption: "Van verhuuraanvraag tot sluitend digitaal dossier. De actuele beheercomponenten en beslis- en rekenregels zijn lokaal gebruikt met fictieve demogegevens en gesimuleerde betalingen en verzendingen. Geen live resultaten.",
+      chapters: [
+        { time: 0, label: "Project" },
+        { time: 1.5, label: "Aanvraag" },
+        { time: 3.4, label: "Beslisregels" },
+        { time: 6.55, label: "Contractmachine" },
+        { time: 9.8, label: "Automatisering" },
+        { time: 13, label: "Betaalverwerking" },
+        { time: 16.25, label: "Beheer" },
+      ],
+      sources: [
+        { src: "/video/showcases/kerkje-van-persingen/desktop.mp4", type: "video/mp4" },
+      ],
+    },
   },
   {
     slug: "buitengast",
