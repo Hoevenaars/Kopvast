@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { practiceCases } from "./site";
 
-test("projectfilms zitten op Kerklicht en Vierdaagse Logeren", () => {
+test("projectfilms zitten op Kerklicht, Kerkje van Persingen en Vierdaagse Logeren", () => {
   const filmed = practiceCases.filter((item) => item.showcase);
   assert.deepEqual(
     filmed.map((item) => item.slug),
-    ["kerklicht", "vierdaagse-logeren"]
+    ["kerklicht", "kerkje-van-persingen", "vierdaagse-logeren"]
   );
+  assert.equal(practiceCases.find((item) => item.slug === "buitengast")?.showcase, undefined);
 
   const kerklicht = filmed[0]?.showcase;
   assert.ok(kerklicht);
@@ -19,7 +20,32 @@ test("projectfilms zitten op Kerklicht en Vierdaagse Logeren", () => {
   assert.match(kerklicht.caption, /fictieve gegevens/);
   assert.ok(kerklicht.sources.every((source) => source.src.includes("/kerklicht/")));
 
-  const vierdaagse = filmed[1]?.showcase;
+  const kerkje = filmed[1]?.showcase;
+  assert.ok(kerkje);
+  assert.equal(kerkje.width, 1440);
+  assert.equal(kerkje.height, 810);
+  assert.deepEqual(
+    kerkje.sources.map((source) => source.src),
+    ["/video/showcases/kerkje-van-persingen/desktop.mp4"]
+  );
+  assert.equal(kerkje.poster, "/video/showcases/kerkje-van-persingen/poster.webp");
+  assert.deepEqual(
+    kerkje.chapters.map((chapter) => [chapter.time, chapter.label]),
+    [
+      [0, "Project"],
+      [1.5, "Aanvraag"],
+      [3.4, "Beslisregels"],
+      [6.55, "Contractmachine"],
+      [9.8, "Automatisering"],
+      [13, "Betaalverwerking"],
+      [16.25, "Beheer"],
+    ]
+  );
+  assert.ok(kerkje.chapters.at(-1)!.time < 20);
+  assert.match(kerkje.caption, /fictieve demogegevens/);
+  assert.match(kerkje.caption, /Geen live resultaten/);
+
+  const vierdaagse = filmed[2]?.showcase;
   assert.ok(vierdaagse);
   assert.equal(vierdaagse.width, 1440);
   assert.equal(vierdaagse.height, 810);
