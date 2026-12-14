@@ -1,5 +1,4 @@
-import { scoutTags } from "../acquisition/angles";
-import { buildPersonalApproachLetter } from "@/lib/acquisition/outreach-policy";
+import { NEEDS_EVIDENCE_BODY, NEEDS_EVIDENCE_SUBJECT } from "@/lib/acquisition/scout-v3/status";
 import type { OfferEvidence } from "@/lib/acquisition/special-offer-rules";
 import type { ScoutFinding, ScoutOpportunity } from "./types";
 import type { PageFacts } from "./scanner";
@@ -81,23 +80,8 @@ function clamp(value: unknown, fallback: number) {
   return Math.max(0, Math.min(100, Math.round(n)));
 }
 
-function centralAcquisitionDraft(input: {
-  note:string|null;
-  facts: PageFacts;
-  companyName: string | null;
-  domain: string;
-  place?: string | null;
-  contentEvidence?: OfferEvidence[];
-}) {
-  const letter = buildPersonalApproachLetter({
-    signal: [scoutTags(input.note), input.facts.title, input.facts.h1, input.facts.description].join(" "),
-    companyName: input.companyName,
-    domain: input.domain,
-    place: input.place,
-    contentEvidence: input.contentEvidence,
-    websitePresence: "HAS_WEBSITE",
-  });
-  return { draftSubject: letter.subject, draftMessage: letter.body, approach: letter };
+function centralAcquisitionDraft() {
+  return { draftSubject: NEEDS_EVIDENCE_SUBJECT, draftMessage: NEEDS_EVIDENCE_BODY };
 }
 
 export function fallbackCommercialCopy(input: {
@@ -123,14 +107,7 @@ export function fallbackCommercialCopy(input: {
       ? { title: "Conversiepad", detail: "Maak de volgende stap nog vanzelfsprekender, in de taal van het bedrijf." }
       : { title: "Contactroute", detail: "Bezoekers hebben nu geen vanzelfsprekende manier om contact te zoeken." },
   ].slice(0, 3);
-  const draft = centralAcquisitionDraft({
-      note: input.note,
-      facts: input.facts,
-    companyName: input.companyName,
-    domain: input.domain,
-    place: input.place,
-    contentEvidence: input.contentEvidence,
-  });
+  const draft = centralAcquisitionDraft();
   return {
     commercial_summary: summary,
     biggest_opportunity: biggest,
@@ -253,13 +230,7 @@ export async function analyseScoutLead(input: {
       scores.overall
     );
     const city = typeof parsed.city === "string" ? parsed.city : input.place ?? null;
-    const draft = centralAcquisitionDraft({
-      note: input.note,
-      facts: input.facts,
-      companyName: input.companyName,
-      domain: input.domain,
-      place: city,
-    });
+    const draft = centralAcquisitionDraft();
     return {
       scores: nextScores,
       commercial_summary: String(parsed.commercial_summary || fallback.commercial_summary).slice(0, 800),

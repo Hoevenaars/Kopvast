@@ -2,9 +2,8 @@ import { pickLeadEmail, withManualEmailEnrichment } from "@/lib/contact-email";
 import { pickStoredCompanyName } from "@/lib/company-name";
 import { normalizeEmail } from "@/lib/product";
 import { prospectIdentityKey } from "@/lib/acquisition";
-import { greetingForContact, knownFirstName, prospectIdentityForProfile } from "@/lib/prospect-profile";
+import { prospectIdentityForProfile } from "@/lib/prospect-profile";
 import { findSuppression } from "@/lib/suppression";
-import { buildPersonalApproachLetter } from "@/lib/acquisition/outreach-policy";
 import { newId, nowIso } from "@/lib/workspace-store";
 import { allowExpensiveSideEffects } from "./config";
 import { analyseScoutLead } from "./ai";
@@ -175,21 +174,14 @@ async function finishLeadWithoutWebsite(record: ScoutLead) {
     opportunities: [],
   });
   await linkProspectWithoutWebsite(record);
-  const letter = buildPersonalApproachLetter({
-    signal: record.note?.match(/#(?:4daagse|vierdaagse|reviews|social|verhuur|tickets|handwerk)\b/gi)?.join(" "),
-    companyName: record.company_name,
-    domain: null,
-    place: record.city,
-    websitePresence: "NO_WEBSITE",
-    greeting: greetingForContact(knownFirstName({ firstName: record.first_name, contactName: record.contact_name })),
-  });
-  await upsertDraft(record.id, { subject: letter.subject, message: letter.body });
+  const { NEEDS_EVIDENCE_BODY, NEEDS_EVIDENCE_SUBJECT } = await import("@/lib/acquisition/scout-v3/status");
+  await upsertDraft(record.id, { subject: NEEDS_EVIDENCE_SUBJECT, message: NEEDS_EVIDENCE_BODY });
   await updateLead(record.id, { status: "concept_klaar", pipeline_stage: "draft", score: null, last_scan_at: null });
   await appendEvent({
     lead_id: record.id,
     event_type: "draft_generated",
     actor_type: "agent",
-    metadata: { website: false, sufficient: letter.sufficient },
+    metadata: { website: false, sufficient: false, version: "scout-v3" },
   });
   await syncProspectFromScout(record.id);
 }

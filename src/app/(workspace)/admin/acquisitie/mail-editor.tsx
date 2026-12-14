@@ -3,7 +3,7 @@
 import { stopLine, angleKeys, angles, copyIssues, matchingAngle, suggestAngle, type Angle } from "@/lib/acquisition/angles";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { regenerateMailAction, saveMailAction, sendLiveMailAction } from "@/app/(workspace)/admin/acquisitie/actions";
+import { regenerateMailAction, saveMailAction } from "@/app/(workspace)/admin/acquisitie/actions";
 import { MailPreview } from "@/app/(workspace)/admin/acquisitie/mail-preview";
 import { areaClass, fieldClass, Field } from "@/components/form-fields";
 import { applyManualOfferToMailBody, paragraphForManualDiscount } from "@/lib/acquisition/manual-offer";
@@ -630,24 +630,19 @@ export function MailEditor({
             Bijwerken
           </button>
         ) : (
-          <button
-            type="button"
-              disabled={pending || issues.length > 0 || !canSend || (needsReview && !reviewed)}
-            onClick={() => {
-              if (mode === "LIVE") {
-                const target = intended || "het prospectadres";
-                if (!window.confirm(`Deze mail gaat naar ${target}. Versturen?`)) return;
-              }
-              run(
-                sendLiveMailAction,
-                mode === "LIVE" ? "Mail verstuurd." : "Mail naar het testadres verstuurd.",
-                "Mail versturen…"
-              );
-            }}
-            className="h-12 cursor-pointer rounded-md bg-copper-dark px-5 text-sm font-semibold text-ivory disabled:cursor-wait disabled:opacity-50"
-          >
-            {mode === "LIVE" ? "Verzenden" : "Verzenden naar testadres"}
-          </button>
+          <>
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="h-12 cursor-not-allowed rounded-md bg-ink/20 px-5 text-sm font-semibold text-ink/50"
+            >
+              Live verzenden staat uit
+            </button>
+            <p className="sr-only">
+              Modus {mode}. {canSend ? `Adres ${intended ?? "onbekend"}.` : "Verzenden is geblokkeerd."} Live verzending blijft uit tot die apart wordt vrijgegeven.
+            </p>
+          </>
         )}
         {phase === "concept" ? (
           <button

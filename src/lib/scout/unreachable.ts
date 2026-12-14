@@ -1,14 +1,10 @@
-import { buildUnreachableSiteMail } from "@/lib/acquisition/unreachable-site-mail";
+import { NEEDS_EVIDENCE_BODY, NEEDS_EVIDENCE_SUBJECT } from "@/lib/acquisition/scout-v3/status";
 import { appendEvent, getDraft, upsertDraft } from "./leads";
 import type { ScoutLead } from "./types";
 
 export async function ensureScoutUnreachableDraft(lead: ScoutLead) {
-  const generated = buildUnreachableSiteMail({
-    domain: lead.domain,
-    companyName: lead.company_name,
-  });
   const existing = await getDraft(lead.id);
-  const draft = await upsertDraft(lead.id, { subject: generated.subject, message: generated.body });
+  const draft = await upsertDraft(lead.id, { subject: NEEDS_EVIDENCE_SUBJECT, message: NEEDS_EVIDENCE_BODY });
   if (!existing) {
     await appendEvent({
       lead_id: lead.id,

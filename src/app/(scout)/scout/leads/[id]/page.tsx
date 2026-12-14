@@ -11,14 +11,13 @@ import {
   createUnreachableDraftAction,
   rescanAction,
   saveDraftAction,
-  sendScoutMailAction,
   updateScoutProfileAction,
 } from "@/app/(scout)/scout/actions";
 import { ManualReasonsForm } from "@/components/acquisition/manual-reasons-form";
 import { ScoutContactEmailForm } from "@/components/scout/contact-email-form";
 import { ScoutCompanyNameForm } from "@/components/scout/company-name-form";
 import { LeadDraftTools } from "@/components/scout/draft-tools";
-import { buildUnreachableSiteMail, isUnreachableSiteMail } from "@/lib/acquisition/unreachable-site-mail";
+import { isUnreachableSiteMail } from "@/lib/acquisition/unreachable-site-mail";
 import {
   CONTENT_REASON_LABELS,
   GEOGRAPHIC_REASON_LABELS,
@@ -28,6 +27,16 @@ import {
 import { scoutLeadHasWebsite } from "@/lib/scout/leads";
 import { greetingForContact, knownFirstName } from "@/lib/prospect-profile";
 import { resolveEmailSettings } from "@/lib/email-mode";
+import { ScoutV3Panel } from "@/components/acquisition/scout-v3-panel";
+import { NEEDS_EVIDENCE_BODY, NEEDS_EVIDENCE_SUBJECT } from "@/lib/acquisition/scout-v3/status";
+import { senderFromEnv } from "@/lib/acquisition/scout-v3/sender";
+import {
+  approveScoutConceptScoutAction,
+  confirmScoutEvidenceScoutAction,
+  generateScoutConceptScoutAction,
+  saveScoutOptInScoutAction,
+  sendScoutV3TestScoutAction,
+} from "@/app/(scout)/scout/scout-v3-actions";
 
 export default async function ScoutLeadDetailPage({
   params,
@@ -48,10 +57,6 @@ export default async function ScoutLeadDetailPage({
   const settings = await resolveEmailSettings();
   const enrichment = lead.enrichment as Record<string, { value?: string | null; kind?: string }>;
   const scanFailed = lead.status === "scan_mislukt" || Boolean(lead.last_error);
-  const generated =
-    lead.email && scanFailed && (!draft || isUnreachableSiteMail(draft.message))
-      ? buildUnreachableSiteMail({ domain: lead.domain, companyName: lead.company_name })
-      : null;
   const hasWebsite = scoutLeadHasWebsite(lead);
   const approach = buildPersonalApproachLetter({
     companyName: lead.company_name,
@@ -64,8 +69,13 @@ export default async function ScoutLeadDetailPage({
     approach.geographicReason ? GEOGRAPHIC_REASON_LABELS[approach.geographicReason] : null,
     approach.contentReason ? CONTENT_REASON_LABELS[approach.contentReason] : null,
   ].filter(Boolean);
-  const subject = draft?.subject ?? generated?.subject ?? approach.subject;
-  const message = draft?.message ?? generated?.body ?? approach.body;
+  const subject = draft?.subject ?? NEEDS_EVIDENCE_SUBJECT;
+  const message = draft?.message ?? NEEDS_EVIDENCE_BODY;
+  const v3Blocks = [
+    message.startsWith("Aanleiding nodig") ? "Aanleiding nodig" : null,
+    process.env.SCOUT_V3_LIVE === "1" ? null : "Live-verzending staat uit",
+    senderFromEnv() ? null : "Juridische afzender is nog niet vastgelegd",
+  ].filter((item): item is string => Boolean(item));
   const canEditMail = Boolean(draft);
   const showManualReasons = scanFailed && (!draft || isUnreachableSiteMail(draft.message));
 
@@ -227,6 +237,27 @@ export default async function ScoutLeadDetailPage({
             />
           </div>
         ) : null}
+        {lead.prospect_id ? (
+          <div className="mt-4">
+            <ScoutV3Panel
+              prospectId={lead.prospect_id}
+              leadId={lead.id}
+              mailId={null}
+              subject={subject}
+              body={message}
+              blocks={v3Blocks}
+              followUp="Eén handmatige herinnering, 7 tot 30 dagen na de eerste mail."
+              evidence={null}
+              message={error}
+              liveEnabled={false}
+              confirmAction={confirmScoutEvidenceScoutAction}
+              generateAction={generateScoutConceptScoutAction}
+              approveAction={approveScoutConceptScoutAction}
+              testAction={sendScoutV3TestScoutAction}
+              optInAction={saveScoutOptInScoutAction}
+            />
+          </div>
+        ) : null}
         {canEditMail ? (
           <form action={saveDraftAction} className="mt-3 space-y-3">
             <input type="hidden" name="leadId" value={lead.id} />
@@ -255,8 +286,8 @@ export default async function ScoutLeadDetailPage({
                       <span>Ik heb deze tekst beoordeeld. Live verzending wacht op die beoordeling.</span>
                     </label>
                   ) : null}
-                  <button formAction={sendScoutMailAction} className="h-12 rounded-2xl bg-copper-dark text-sm text-ivory">
-                    Versturen
+                  <button type="button" disabled aria-disabled="true" className="h-12 rounded-2xl bg-ink/20 text-sm text-ink/50">
+                    Live verzenden staat uit
                   </button>
                 </>
               ) : null}
@@ -271,11 +302,9 @@ export default async function ScoutLeadDetailPage({
           <form action={createUnreachableDraftAction} className="mt-3 space-y-3">
             <input type="hidden" name="leadId" value={lead.id} />
             <p className="text-sm leading-6 text-olive">
-              Kon je de website zelf ook niet openen? Maak dan een mail om te helpen de site op te zetten.
+              Kon je de website zelf ook niet openen? Dat is nog geen aanleiding. Bevestig een bron in het paneel hierboven.
             </p>
-            <p className="rounded-2xl border border-ink/10 bg-white px-4 py-3 text-sm leading-6 text-ink">
-              {buildUnreachableSiteMail({ domain: lead.domain, companyName: lead.company_name }).subject}
-            </p>
+            <p className="rounded-2xl border border-ink/10 bg-white px-4 py-3 text-sm leading-6 text-ink">{NEEDS_EVIDENCE_SUBJECT}</p>
             <button className="h-12 w-full rounded-2xl bg-copper-dark text-sm text-ivory">
               Maak mail voor onbereikbare site
             </button>

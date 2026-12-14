@@ -1,5 +1,5 @@
 import { validSignature } from "@/lib/acquisition/reply-auth";
-import { classifyReply } from "@/lib/acquisition/strategy";
+import { classifyReplyV3 } from "@/lib/acquisition/scout-v3/reply";
 import { refreshClient } from "@/lib/refresh";
 
 export const runtime = "nodejs";
@@ -17,12 +17,16 @@ export async function POST(request: Request) {
   }
   const db = refreshClient();
   if (!db) return new Response(null, { status: 503 });
+  const classified = classifyReplyV3(data.text);
   const result = await db.rpc("scout_v2_reply", {
     ev: data.id,
     sender,
     message_key: data.originalId,
-    outcome: classifyReply(data.text),
+    outcome: classified.outcome,
   });
+  if (classified.intent) {
+    await db.from("scout_v3_reply_labels").insert({ event_id: data.id, intent: classified.intent });
+  }
   if (result.error) return new Response(null, { status: 503 });
   return Response.json({ action: result.data }, { status: result.data === "unmatched" ? 422 : 200 });
 }

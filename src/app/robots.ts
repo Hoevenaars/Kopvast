@@ -13,6 +13,7 @@ const privatePaths = [
   "/r",
   "/check",
   "/api",
+  "/afmelden",
 ];
 
 /**

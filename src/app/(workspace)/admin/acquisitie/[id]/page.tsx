@@ -43,6 +43,16 @@ import { resolveEmailSettings } from "@/lib/email-mode";
 import { ProspectContactEmailForm } from "../contact-email-form";
 import { ProspectCompanyNameForm } from "../company-name-form";
 import { MailEditor } from "../mail-editor";
+import { ScoutV3Panel } from "@/components/acquisition/scout-v3-panel";
+import { senderFromEnv } from "@/lib/acquisition/scout-v3/sender";
+import { isScoutV3Body } from "@/lib/acquisition/scout-v3/render";
+import {
+  approveScoutConceptAction,
+  confirmScoutEvidenceAction,
+  generateScoutConceptAction,
+  saveScoutOptInAction,
+  sendScoutV3TestAction,
+} from "../scout-v3-actions";
 import { ScanProgress } from "../scan-progress";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -216,6 +226,27 @@ export default async function ProspectDetailPage({
       <CommercialFollowUp prospect={prospect} asOf={new Date().toISOString()} />
 
       <SentMails mails={sentMails} />
+
+      <ScoutV3Panel
+        prospectId={prospect.id}
+        mailId={draftMail?.id ?? null}
+        subject={draftMail?.subject ?? ""}
+        body={draftMail?.body_text ?? ""}
+        blocks={[
+          draftMail && isScoutV3Body(draftMail.body_text) ? null : "Aanleiding nodig",
+          "Live-verzending staat uit",
+          senderFromEnv() ? null : "Juridische afzender is nog niet vastgelegd",
+        ].filter((item): item is string => Boolean(item))}
+        followUp="Eén handmatige herinnering, 7 tot 30 dagen na de eerste mail."
+        evidence={null}
+        message={mailError}
+        liveEnabled={false}
+        confirmAction={confirmScoutEvidenceAction}
+        generateAction={generateScoutConceptAction}
+        approveAction={approveScoutConceptAction}
+        testAction={sendScoutV3TestAction}
+        optInAction={saveScoutOptInAction}
+      />
 
       {draftMail ? (
         <MailEditor

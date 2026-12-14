@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Resend } from "resend";
 import { prepareAcquisitionEmail, prepareFollowUpEmail } from "@/lib/acquisition-render";
+import { renderAcquisitionPlain } from "@/lib/acquisition/scout-v3/render";
 import { logProspectActivity } from "@/lib/acquisition-activity";
 import { ACTIVITY } from "@/lib/acquisition-constants";
 import {
@@ -287,6 +288,8 @@ export async function prepareTrackedShortAcquisitionEmail(input: {
   body: string;
   offerPrice?: 995 | 1495 | null;
 }) {
+  const plain = renderAcquisitionPlain(input.subject ?? "", input.body);
+  if (plain) return plain;
   const tracked = await ensureAcquisitionClickLinks(input);
   return prepareFollowUpEmail({
     subject: input.subject,
@@ -304,6 +307,8 @@ export async function prepareTrackedAcquisitionEmail(input: {
   subject?: string;
   body: string;
 }) {
+  const plain = renderAcquisitionPlain(input.subject ?? "", input.body);
+  if (plain) return { ...plain, emailProps: { subject: input.subject, body: input.body, domain: input.domain, companyName: input.companyName ?? undefined } };
   const tracked = await ensureAcquisitionClickLinks(input);
   return prepareAcquisitionEmail({
     subject: input.subject,

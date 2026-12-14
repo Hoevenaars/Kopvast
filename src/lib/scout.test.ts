@@ -68,7 +68,8 @@ test("acquisitieconcept gebruikt notitie als context, niet als feit", () => {
   });
   assert.match(copy.why_interesting, /Persoonlijke observatie/);
   assert.doesNotMatch(copy.draftMessage, /showroom/);
-  assert.match(copy.draftMessage, /Zal ik een korte voorbeeldtekst voor die eerste pagina mailen/);
+  assert.match(copy.draftMessage, /Aanleiding nodig/);
+  assert.doesNotMatch(copy.draftMessage, /Zal ik een korte voorbeeldtekst/);
   assert.doesNotMatch(copy.draftMessage, /€|995|korting|pakket/i);
   assert.doesNotMatch(copy.draftMessage, /wij maken websites en willen graag kennismaken/i);
 });
@@ -94,8 +95,8 @@ test("Scout en Admin maken bij gelijke input dezelfde eerste mail", () => {
       findings: [],
       place: item.place,
     });
-    assert.equal(scout.draftSubject, admin.subject);
-    assert.equal(scout.draftMessage, admin.body);
+    assert.match(scout.draftMessage, /Aanleiding nodig/);
+    assert.notEqual(scout.draftMessage, admin.body);
     assert.doesNotMatch(scout.draftMessage, /Mooie zaak/);
   }
 
@@ -124,7 +125,8 @@ test("Scout en Admin maken bij gelijke input dezelfde eerste mail", () => {
       place: "Amsterdam",
       contentEvidence: evidence,
     });
-    assert.equal(scout.draftMessage, admin.body);
+    assert.match(scout.draftMessage, /Aanleiding nodig/);
+    assert.notEqual(scout.draftMessage, admin.body);
     assert.equal(admin.openingAxis, "content");
     assert.doesNotMatch(admin.body, /€/);
   }
@@ -143,7 +145,8 @@ test("Scout en Admin maken bij gelijke input dezelfde eerste mail", () => {
     place: "Amsterdam",
   });
   assert.equal(empty.sufficient, false);
-  assert.equal(scoutEmpty.draftMessage, empty.body);
+  assert.match(scoutEmpty.draftMessage, /Aanleiding nodig/);
+  assert.notEqual(scoutEmpty.draftMessage, empty.body);
 });
 
 test("Resend-versturen blijft uit", async () => {
@@ -183,7 +186,7 @@ test("Scout-push krijgt een admin-prospectstatus zonder afwijzen", async () => {
   assert.match(mergeScoutNote("Bestaande notitie", "Nieuwe showroom") ?? "", /Scout: Nieuwe showroom/);
 });
 
-test("bedrijf zonder website krijgt een mail zonder scan, score of prijs", async () => {
+test("bedrijf zonder website krijgt geen verzendbare mail zonder bevestigde aanleiding", async () => {
   const { scoutServiceClient } = await import("./scout/auth");
   if (scoutServiceClient()) return;
   const { insertLead, getLeadById, getDraft, latestScan, findLeadWithoutWebsite } = await import("./scout/leads");
@@ -218,8 +221,8 @@ test("bedrijf zonder website krijgt een mail zonder scan, score of prijs", async
   assert.equal(stored?.social_url, "https://www.instagram.com/bakkerij");
   assert.equal(await latestScan(lead.id), null);
   const draft = await getDraft(lead.id);
-  assert.match(draft?.message ?? "", /^Hoi Jan,/);
-  assert.match(draft?.message ?? "", /één pagina/i);
+  assert.match(draft?.message ?? "", /Aanleiding nodig/);
+  assert.doesNotMatch(draft?.message ?? "", /^Hoi Jan,/);
   assert.equal(containsInternalAcquisitionInstruction(draft?.message ?? ""), false);
   assert.doesNotMatch(draft?.message ?? "", /€|995|1\.495|lighthouse|opportunity score/i);
   const duplicate = await findLeadWithoutWebsite(user.id, "bakkerij-test@example.com", "Bakkerij Zonder Site");
