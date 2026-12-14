@@ -1,9 +1,8 @@
 import { revalidatePath } from "next/cache";
 import { pickStoredCompanyName, replaceCompanyNameInText, withManualCompanyEnrichment } from "@/lib/company-name";
 import { logProspectActivity } from "@/lib/acquisition-activity";
-import { MAIL_TEMPLATE_VERSION, SCOUT_MAIL_PROMPT_VERSION, SCOUT_MAIL_TEMPLATE_VERSION } from "@/lib/acquisition-constants";
-import { MANUAL_REASONS_PROMPT_VERSION } from "@/lib/acquisition/manual-reasons";
-import { UNREACHABLE_SITE_PROMPT_VERSION, UNREACHABLE_SITE_TEMPLATE_VERSION } from "@/lib/acquisition/unreachable-site-mail";
+import { isScoutV3Body } from "@/lib/acquisition/scout-v3/render";
+import { NEEDS_EVIDENCE_BODY, NEEDS_EVIDENCE_SUBJECT } from "@/lib/acquisition/scout-v3/status";
 import { withManualEmailEnrichment } from "@/lib/contact-email";
 import type { ParsedProspectProfile } from "@/lib/prospect-profile";
 import { isEmail, normalizeEmail, workspaceRoutes } from "@/lib/product";
@@ -354,15 +353,7 @@ async function upsertScoutOutreachDraft(prospectId: string, draft: ScoutDraft) {
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (existing && existing.status !== "draft") return;
-  const editableVersions = new Set([
-    SCOUT_MAIL_PROMPT_VERSION,
-    UNREACHABLE_SITE_PROMPT_VERSION,
-    MANUAL_REASONS_PROMPT_VERSION,
-    null,
-    undefined,
-  ]);
-  if (existing && !editableVersions.has(existing.prompt_version)) return;
+  if (existing) return;
 
   const { data: contact } = await supabase
     .from("prospect_contacts")
@@ -371,32 +362,19 @@ async function upsertScoutOutreachDraft(prospectId: string, draft: ScoutDraft) {
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  const to = contact?.email || "draft@scout.kopvast.nl";
-  const unreachable = existing?.prompt_version === UNREACHABLE_SITE_PROMPT_VERSION;
-  const manual = existing?.prompt_version === MANUAL_REASONS_PROMPT_VERSION;
+  const to = contact?.email || "draft@kopvast.invalid";
+  const v3 = isScoutV3Body(draft.message);
   const row = {
-    subject: draft.subject,
-    body_text: draft.message,
+    subject: v3 ? draft.subject : NEEDS_EVIDENCE_SUBJECT,
+    body_text: v3 ? draft.message : NEEDS_EVIDENCE_BODY,
     status: "draft",
-    prompt_version: unreachable
-      ? UNREACHABLE_SITE_PROMPT_VERSION
-      : manual
-        ? MANUAL_REASONS_PROMPT_VERSION
-        : SCOUT_MAIL_PROMPT_VERSION,
-    template_version: unreachable
-      ? UNREACHABLE_SITE_TEMPLATE_VERSION
-      : manual
-        ? MAIL_TEMPLATE_VERSION
-        : SCOUT_MAIL_TEMPLATE_VERSION,
+    prompt_version: "scout-v3",
+    template_version: "scout-v3",
     intended_to_email: contact?.email ?? null,
     to_email: to,
     contact_id: contact?.id ?? null,
     updated_at: nowIso(),
   };
-  if (existing?.id) {
-    await supabase.from("email_messages").update(row).eq("id", existing.id);
-    return;
-  }
   await supabase.from("email_messages").insert({
     ...row,
     prospect_id: prospectId,

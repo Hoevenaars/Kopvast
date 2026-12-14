@@ -52,6 +52,17 @@ export default async function AcquisitionOverviewPage({
         }
       />
       <EmailModeBanner mode={mode} testTo={settings.testEmail} />
+      <section className="rounded-2xl border border-ink/10 bg-white p-5 text-sm leading-6 text-ink">
+        <h2 className="text-base font-semibold">Scout V3 deze week</h2>
+        <p className="mt-2 text-ink/70">
+          Onderzocht, bron-gereed, opt-in, review, goedgekeurd, eerste mail, herinnering, positieve replies, gesprekken, plannen, previews en gewonnen omzet. De noemer van de reply rate is het aantal afgeleverde eerste mails. Er is nog geen pilot: live staat uit, dus deze cijfers blijven leeg.
+        </p>
+        <p className="mt-3">
+          <Link href="/admin/acquisitie/scout-v3" className="font-semibold underline">
+            Bekijk de twaalf voorbeeldmails
+          </Link>
+        </p>
+      </section>
       {configured && !q && filter === "alles" ? <ScoutBoard /> : null}
 
       {!configured ? (

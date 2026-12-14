@@ -22,10 +22,8 @@ import {
 } from "@/lib/acquisition-send";
 import { loadProspectDetail } from "@/lib/acquisition";
 import { isUnreachableSiteMail } from "@/lib/acquisition/unreachable-site-mail";
-import { buildPersonalApproachLetter } from "@/lib/acquisition/outreach-policy";
-import { greetingForContact, knownFirstName } from "@/lib/prospect-profile";
 import { isContentOfferReason, isGeographicOfferReason } from "@/lib/acquisition/special-offer-rules";
-import { approveDraft, getLead, saveDraft, scoutLeadHasWebsite, updateScoutLeadCompanyName, updateScoutLeadEmail } from "@/lib/scout/leads";
+import { approveDraft, getLead, saveDraft, updateScoutLeadCompanyName, updateScoutLeadEmail } from "@/lib/scout/leads";
 import { syncProspectFromScout } from "@/lib/scout/crm";
 import { ensureScoutUnreachableDraft } from "@/lib/scout/unreachable";
 import { consumeRateLimit, rateLimitMessage } from "@/lib/scout/rate-limit";
@@ -154,27 +152,11 @@ export async function applyScoutApproachAction(formData: FormData) {
   const evidence = String(formData.get("evidence") ?? "").trim();
   const geographicReason = isGeographicOfferReason(geographicRaw) ? geographicRaw : null;
   const contentReason = isContentOfferReason(contentRaw) ? contentRaw : null;
-  const letter = buildPersonalApproachLetter({
-    companyName: lead.company_name,
-    domain: lead.domain,
-    place: lead.city,
-    websitePresence: scoutLeadHasWebsite(lead) ? "HAS_WEBSITE" : "NO_WEBSITE",
-    greeting: greetingForContact(knownFirstName({ firstName: lead.first_name, contactName: lead.contact_name })),
-    manualReasons: { geographicReason, contentReason },
-    contentEvidence:
-      contentReason && evidence
-        ? [
-            {
-              reason: contentReason,
-              evidence,
-              confidence: 1,
-              sourceKind: lead.facebook_url ? "facebook" : "manual_note",
-              sourceUrl: lead.facebook_url ?? undefined,
-            },
-          ]
-        : [],
-  });
-  await saveDraft(user.id, leadId, { subject: letter.subject, message: letter.body });
+  const { NEEDS_EVIDENCE_BODY, NEEDS_EVIDENCE_SUBJECT } = await import("@/lib/acquisition/scout-v3/status");
+  await saveDraft(user.id, leadId, { subject: NEEDS_EVIDENCE_SUBJECT, message: NEEDS_EVIDENCE_BODY });
+  void geographicReason;
+  void contentReason;
+  void evidence;
   await syncProspectFromScout(leadId);
   redirect(withBase(base, `/leads/${leadId}`));
 }
