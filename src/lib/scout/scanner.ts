@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import { isEmail } from "@/lib/product";
 import { fetchPublicResource, normalizeWebsiteUrl } from "@/lib/ssrf";
 import type { ScoutFinding } from "./types";
 
@@ -36,13 +37,106 @@ function unique(values: string[]) {
   return Array.from(new Set(values.filter(Boolean)));
 }
 
-function extractEmails(text: string, domain: string) {
-  const found = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) ?? [];
-  return unique(
+const ASSET_TAIL = /\.(png|jpe?g|gif|webp|svg|ico|css|js|mjs|woff2?|ttf|eot)$/i;
+const NOISE_HOSTS = new Set([
+  "example.com",
+  "example.org",
+  "example.net",
+  "sentry.io",
+  "wixpress.com",
+  "schema.org",
+  "wordpress.org",
+  "wordpress.com",
+  "gravatar.com",
+  "googleusercontent.com",
+  "gstatic.com",
+  "googleapis.com",
+  "w3.org",
+  "cloudflare.com",
+  "squarespace.com",
+  "shopify.com",
+  "weebly.com",
+  "jimdo.com",
+  "webnode.com",
+]);
+const CONSUMER_HOSTS = new Set([
+  "gmail.com",
+  "googlemail.com",
+  "hotmail.com",
+  "hotmail.nl",
+  "outlook.com",
+  "outlook.nl",
+  "live.com",
+  "live.nl",
+  "msn.com",
+  "icloud.com",
+  "me.com",
+  "yahoo.com",
+  "yahoo.nl",
+  "ziggo.nl",
+  "kpnmail.nl",
+  "kpnplanet.nl",
+  "xs4all.nl",
+  "planet.nl",
+  "home.nl",
+  "hetnet.nl",
+  "quicknet.nl",
+  "tele2.nl",
+  "upcmail.nl",
+  "caiway.nl",
+  "solcon.nl",
+  "zeelandnet.nl",
+  "online.nl",
+  "chello.nl",
+  "telfort.nl",
+  "proton.me",
+  "protonmail.com",
+  "gmx.com",
+  "gmx.nl",
+]);
+
+function emailHost(email: string) {
+  return email.split("@")[1]?.replace(/\.$/, "") ?? "";
+}
+
+function siteKey(hostname: string) {
+  return hostname.replace(/^www\./, "").toLowerCase().split(".").slice(-2).join(".");
+}
+
+export function emailBelongsToSite(email: string, hostname: string) {
+  const host = emailHost(email);
+  const key = siteKey(hostname);
+  if (!host || !key) return false;
+  return host === key || host.endsWith(`.${key}`);
+}
+
+function isNoiseEmail(email: string) {
+  if (ASSET_TAIL.test(email)) return true;
+  const host = emailHost(email);
+  if (NOISE_HOSTS.has(host) || [...NOISE_HOSTS].some((noise) => host.endsWith(`.${noise}`))) return true;
+  const local = email.split("@")[0] ?? "";
+  return /^(no-?reply|donotreply|mailer-daemon|postmaster)$/i.test(local);
+}
+
+function consumerRank(email: string) {
+  return CONSUMER_HOSTS.has(emailHost(email)) ? 0 : 1;
+}
+
+export function extractEmails(text: string, hostname: string) {
+  const decoded = text.replace(/%40/gi, "@");
+  const found = decoded.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) ?? [];
+  const cleaned = unique(
     found
-      .map((item) => item.toLowerCase())
-      .filter((item) => !item.endsWith(".png") && !item.endsWith(".jpg") && item.includes(domain.split(".").slice(-2).join(".")))
-  ).slice(0, 3);
+      .map((item) => item.toLowerCase().replace(/\.+$/, ""))
+      .filter((item) => isEmail(item) && !isNoiseEmail(item))
+  );
+  const own = cleaned.filter((item) => emailBelongsToSite(item, hostname));
+  const other = cleaned.filter((item) => !emailBelongsToSite(item, hostname)).sort((a, b) => consumerRank(a) - consumerRank(b));
+  return [...own, ...other].slice(0, 3);
+}
+
+export function chooseContactEmail(hostname: string, candidates: Array<string | null | undefined>) {
+  return extractEmails(candidates.filter((item): item is string => Boolean(item?.trim())).join(" "), hostname)[0] ?? null;
 }
 
 function extractPhones(hrefs: string[], text: string) {
@@ -162,13 +256,29 @@ export function findingsFromFacts(facts: PageFacts): ScoutFinding[] {
       evidence: facts.robotsMeta,
     });
   }
-  if (!facts.forms && !facts.mailto && !facts.tel && !facts.ctaHints.length) {
+  if (!facts.forms && !facts.mailto && !facts.tel && !facts.ctaHints.length && !facts.emails.length) {
     findings.push({
       dimension: "conversion",
       kind: "found",
       title: "Geen duidelijke contactroute",
       detail: "Op de homepage is geen formulier, belknop of mail-link zichtbaar.",
       evidence: "Geen form/mailto/tel/CTA-hint.",
+    });
+  }
+  const contactEmail = facts.emails[0];
+  let contactHost = "";
+  try {
+    contactHost = new URL(facts.fetchedUrl).hostname;
+  } catch {
+    contactHost = "";
+  }
+  if (contactEmail && contactHost && !emailBelongsToSite(contactEmail, contactHost)) {
+    findings.push({
+      dimension: "brand",
+      kind: "found",
+      title: "Contactmail staat niet op het eigen domein",
+      detail: "Het adres op de pagina hoort niet bij deze site.",
+      evidence: contactEmail,
     });
   }
   if (!facts.h1) {

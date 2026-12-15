@@ -2,8 +2,15 @@ import { NEEDS_EVIDENCE_BODY, NEEDS_EVIDENCE_SUBJECT } from "@/lib/acquisition/s
 import type { OfferEvidence } from "@/lib/acquisition/special-offer-rules";
 import type { ScoutFinding, ScoutOpportunity } from "./types";
 import type { PageFacts } from "./scanner";
-import { heuristicScores } from "./scanner";
+import { emailBelongsToSite, heuristicScores } from "./scanner";
 import { allowExpensiveSideEffects } from "./config";
+
+function emphasizeOffDomainMail(text: string, domain: string, emails: string[] | undefined) {
+  const email = emails?.[0];
+  if (!email || emailBelongsToSite(email, domain)) return text.slice(0, 400);
+  if (text.toLowerCase().includes(email)) return text.slice(0, 400);
+  return `Contactadres ${email} staat niet op ${domain}. ${text}`.slice(0, 400);
+}
 
 export type ScoutAiResult = {
   scores: ReturnType<typeof heuristicScores>;
@@ -95,6 +102,8 @@ export function fallbackCommercialCopy(input: {
 }): Pick<ScoutAiResult, "commercial_summary" | "biggest_opportunity" | "why_interesting" | "opportunities" | "draftSubject" | "draftMessage"> {
   const name = input.companyName || input.domain;
   const note = input.note?.trim();
+  const contactEmail = input.facts.emails?.[0];
+  const mailOffDomain = Boolean(contactEmail && !emailBelongsToSite(contactEmail, input.domain));
   const biggest = note
     ? "De fysieke of persoonlijke indruk lijkt sterker dan wat de huidige website nu uitstraalt."
     : "De online uitstraling kan beter aansluiten bij het niveau van de organisatie erachter.";
@@ -102,18 +111,27 @@ export function fallbackCommercialCopy(input: {
     ? `Kopvast-notitie (persoonlijke observatie, niet onafhankelijk geverifieerd): “${note}” De homepage van ${name} laat nog weinig van die indruk zien.`
     : `De homepage van ${name} is bereikbaar, maar de digitale presentatie laat commerciële ruimte liggen. Dit is een Kopvast-prioritering, geen objectieve benchmark.`;
   const opportunities: ScoutOpportunity[] = [
+    mailOffDomain
+      ? { title: "Eigen mail ontbreekt", detail: `Gevonden adres ${contactEmail} hoort niet bij ${input.domain}.` }
+      : null,
     { title: "Eerste indruk", detail: "De website mag sneller het niveau van het bedrijf voelbaar maken." },
-    input.facts.forms || input.facts.mailto || input.facts.tel
+    input.facts.forms || input.facts.mailto || input.facts.tel || (input.facts.emails?.length ?? 0) > 0
       ? { title: "Conversiepad", detail: "Maak de volgende stap nog vanzelfsprekender, in de taal van het bedrijf." }
       : { title: "Contactroute", detail: "Bezoekers hebben nu geen vanzelfsprekende manier om contact te zoeken." },
-  ].slice(0, 3);
+  ]
+    .filter((item): item is ScoutOpportunity => Boolean(item))
+    .slice(0, 3);
   const draft = centralAcquisitionDraft();
   return {
     commercial_summary: summary,
     biggest_opportunity: biggest,
-    why_interesting: note
-      ? `Persoonlijke observatie: ${note}`
-      : `Website van ${name} laat ruimte om de digitale uitstraling naar het organisatieniveau te tillen.`,
+    why_interesting: emphasizeOffDomainMail(
+      note
+        ? `Persoonlijke observatie: ${note}`
+        : `Website van ${name} laat ruimte om de digitale uitstraling naar het organisatieniveau te tillen.`,
+      input.domain,
+      input.facts.emails
+    ),
     opportunities,
     draftSubject: draft.draftSubject,
     draftMessage: draft.draftMessage,
@@ -182,6 +200,8 @@ export async function analyseScoutLead(input: {
                 forms: input.facts.forms,
                 mailto: input.facts.mailto,
                 tel: input.facts.tel,
+                emails: input.facts.emails,
+                email_on_site_domain: (input.facts.emails ?? []).every((item) => emailBelongsToSite(item, input.domain)),
                 ctaHints: input.facts.ctaHints,
                 wordCount: input.facts.wordCount,
                 headings: input.facts.headings,
@@ -235,7 +255,11 @@ export async function analyseScoutLead(input: {
       scores: nextScores,
       commercial_summary: String(parsed.commercial_summary || fallback.commercial_summary).slice(0, 800),
       biggest_opportunity: String(parsed.biggest_opportunity || fallback.biggest_opportunity).slice(0, 400),
-      why_interesting: String(parsed.why_interesting || fallback.why_interesting).slice(0, 400),
+      why_interesting: emphasizeOffDomainMail(
+        String(parsed.why_interesting || fallback.why_interesting),
+        input.domain,
+        input.facts.emails
+      ),
       opportunities: Array.isArray(parsed.opportunities)
         ? (parsed.opportunities as ScoutOpportunity[]).slice(0, 5)
         : fallback.opportunities,

@@ -1,7 +1,7 @@
 import { preferredCompanyName } from "@/lib/company-name";
 import { canonicalRegistrableDomain } from "@/lib/ssrf";
 import { emptyEnrichment, type ScoutEnrichment } from "./types";
-import type { PageFacts } from "./scanner";
+import { chooseContactEmail, type PageFacts } from "./scanner";
 
 function asString(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
@@ -57,9 +57,8 @@ export function enrichFromFacts(facts: PageFacts): ScoutEnrichment {
     if (city) enrichment.city = { value: city, kind: "found" };
   }
 
-  const orgEmail = asString(org?.email);
-  if (orgEmail) enrichment.email = { value: orgEmail.toLowerCase(), kind: "found" };
-  else if (facts.emails[0]) enrichment.email = { value: facts.emails[0], kind: "found" };
+  const contactEmail = chooseContactEmail(host, [asString(org?.email), ...facts.emails]);
+  if (contactEmail) enrichment.email = { value: contactEmail, kind: "found" };
 
   const orgPhone = asString(org?.telephone);
   if (orgPhone) enrichment.phone = { value: orgPhone, kind: "found" };
