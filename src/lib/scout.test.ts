@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parseOptionalManualEmail, pickLeadEmail } from "./contact-email";
 import { extractUrlFromShare, inferSource, parseScoutUrl } from "./scout/urls";
-import { findingsFromFacts, heuristicScores, type PageFacts } from "./scout/scanner";
+import { emailBelongsToSite, extractEmails, findingsFromFacts, heuristicScores, type PageFacts } from "./scout/scanner";
 import { fallbackCommercialCopy } from "./scout/ai";
 import { buildPersonalApproachLetter } from "./acquisition/outreach-policy";
 import { CONTENT_REASON_PRIORITY } from "./acquisition/special-offer-rules";
@@ -56,6 +56,69 @@ test("Kopvast Score blijft een prioritering tussen 0 en 100", () => {
   const scores = heuristicScores(facts, findingsFromFacts(facts));
   assert.ok(scores.overall >= 0 && scores.overall <= 100);
   assert.ok(scores.technical >= 50);
+});
+
+test("een provider-adres blijft staan en een eigen domein gaat voor", () => {
+  assert.deepEqual(
+    extractEmails(
+      "Mail jansen@gmail.com of info@bedrijf.nl. Thema admin@wixpress.com en logo@2x.png. Ook mailto:piet%40ziggo.nl",
+      "www.bedrijf.nl"
+    ),
+    ["info@bedrijf.nl", "jansen@gmail.com", "piet@ziggo.nl"]
+  );
+  assert.equal(emailBelongsToSite("info@notbedrijf.nl", "bedrijf.nl"), false);
+  assert.deepEqual(extractEmails("Alleen jan@gmail.com, niet support@themeforest.net", "hovenier-piet.nl"), [
+    "jan@gmail.com",
+    "support@themeforest.net",
+  ]);
+});
+
+test("contactmail buiten het domein is een reden om de lead te bekijken", () => {
+  const facts = {
+    fetchedUrl: "https://hovenier-piet.nl/",
+    url: "https://hovenier-piet.nl/",
+    emails: ["piet@ziggo.nl"],
+    forms: 0,
+    mailto: true,
+    tel: false,
+    ctaHints: [],
+    https: true,
+    title: "Piet",
+    description: "Hovenier in de regio.",
+    canonical: null,
+    viewport: "width=device-width",
+    lang: "nl",
+    h1: "Piet",
+    jsonLd: [],
+    phones: [],
+    linkedin: null,
+    ogTitle: null,
+    ogImage: null,
+    robotsMeta: null,
+    images: 0,
+    imagesMissingAlt: 0,
+    wordCount: 80,
+    headings: [],
+    internalLinks: [],
+    brokenSample: [],
+    htmlBytes: 1000,
+  } satisfies PageFacts;
+  const findings = findingsFromFacts(facts);
+  assert.equal(
+    findings.some((item) => item.title === "Contactmail staat niet op het eigen domein" && item.evidence === "piet@ziggo.nl"),
+    true
+  );
+  const copy = fallbackCommercialCopy({
+    companyName: "Piet",
+    domain: "hovenier-piet.nl",
+    note: "Zaak ziet er verzorgd uit.",
+    facts,
+    findings,
+  });
+  assert.match(copy.why_interesting, /piet@ziggo.nl/);
+  assert.match(copy.why_interesting, /Persoonlijke observatie/);
+  assert.equal(copy.opportunities[0]?.title, "Eigen mail ontbreekt");
+  assert.doesNotMatch(copy.draftMessage, /ziggo/i);
 });
 
 test("acquisitieconcept gebruikt notitie als context, niet als feit", () => {

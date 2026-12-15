@@ -280,6 +280,7 @@ export async function runLeadPipeline(leadId: string) {
           https: facts.https,
           wordCount: facts.wordCount,
           forms: facts.forms,
+          emails: facts.emails,
         },
         usedAi: analysis.usedAi,
         note_preserved: record.note,
