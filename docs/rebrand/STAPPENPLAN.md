@@ -93,8 +93,8 @@ Let op: Mijn Kopvast deelt componenten met de Admin Console (`components/workspa
 
 ## Na de laatste fase
 
-- [ ] Search Console en Bing Webmaster Tools: sitemap `https://kopvast.nl/sitemap.xml` indienen
+- [ ] Search Console en Bing Webmaster Tools: sitemap `https://www.kopvast.nl/sitemap.xml` indienen
 - [ ] Google Bedrijfsprofiel als servicegebied-bedrijf (Arnhem, Nijmegen), zonder adres
 - [ ] Structured data testen met de Rich Results Test van Google op `/`, `/websites` en één pijlerpagina
-- [ ] `https://kopvast.nl/llms.txt` openen en controleren of alles klopt
+- [ ] `https://www.kopvast.nl/llms.txt` openen en controleren of alles klopt
 - [ ] Deelafbeeldingen testen door een link in WhatsApp of LinkedIn te plakken
