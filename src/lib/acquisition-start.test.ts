@@ -21,8 +21,8 @@ import {
 import { bindingPriceFromPublicQuery } from "./interest";
 
 test("keuze uit de mail wordt een startpagina, geen brochure", () => {
-  assert.equal(DEFAULT_CHOICE_A_URL, "https://kopvast.nl/start?keuze=voorstel");
-  assert.equal(DEFAULT_CHOICE_B_URL, "https://kopvast.nl/start?keuze=info");
+  assert.equal(DEFAULT_CHOICE_A_URL, "https://www.kopvast.nl/start?keuze=voorstel");
+  assert.equal(DEFAULT_CHOICE_B_URL, "https://www.kopvast.nl/start?keuze=info");
   assert.match(DEFAULT_CHOICE_A_URL, new RegExp(ACQUISITION_START_PATH));
   assert.doesNotMatch(DEFAULT_CHOICE_A_URL, /werkwijze/);
   assert.doesNotMatch(DEFAULT_CHOICE_B_URL, /\/websites/);

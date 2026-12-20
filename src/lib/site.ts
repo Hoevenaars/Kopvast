@@ -18,7 +18,7 @@ export const site = {
   tagline: "Scherp denken. Sterk uitvoeren.",
   promise: "Je bedrijf is verder dan je website.",
   line: "Persoonlijk waar het telt. Efficiënt waar het kan.",
-  url: "https://kopvast.nl",
+  url: "https://www.kopvast.nl",
   email: "contact@kopvast.nl",
   /** Telefoonnummer pas invullen als het definitief is; tot die tijd blijft het uit de site en de structured data. */
   phone: null as string | null,
