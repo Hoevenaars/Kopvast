@@ -57,28 +57,36 @@ export function websiteJsonLd() {
   };
 }
 
-/** Het vaste websitepakket als Product met een Offer. Prijs komt uit de catalogus. */
+/**
+ * Het vaste websitepakket als Service met een Offer.
+ * Geen Product: Kopvast levert een dienst, geen webshopartikel. Prijs komt uit de catalogus.
+ */
 export function websitePackageJsonLd() {
   const product = getProduct("website_standard");
+  const price = String(product?.priceExVat ?? WEBSITE_LIST_PRICE_EX_VAT);
+  const url = `${site.url}/websites#pakket`;
   return {
-    "@type": "Product",
+    "@type": "Service",
+    "@id": url,
     name: product?.name ?? "Kopvast Website",
     description: product?.description,
-    brand: { "@id": orgId },
+    serviceType: "Website laten maken",
+    url,
+    provider: { "@id": orgId },
+    areaServed,
     offers: {
       "@type": "Offer",
-      price: String(product?.priceExVat ?? WEBSITE_LIST_PRICE_EX_VAT),
+      price,
       priceCurrency: "EUR",
       priceSpecification: {
         "@type": "UnitPriceSpecification",
-        price: String(product?.priceExVat ?? WEBSITE_LIST_PRICE_EX_VAT),
+        price,
         priceCurrency: "EUR",
         valueAddedTaxIncluded: false,
       },
-      availability: "https://schema.org/InStock",
       seller: { "@id": orgId },
       areaServed,
-      url: `${site.url}/websites#pakket`,
+      url,
     },
   };
 }

@@ -6,7 +6,7 @@ import { KvButtonLink } from "@/components/kv/button";
 import { PageHero } from "@/components/page-hero";
 import { WebsitePackage } from "@/components/website-package";
 import { CaseSummary } from "@/components/work/case-shot";
-import { breadcrumbJsonLd, faqJsonLd, jsonLdGraph, serviceJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, faqJsonLd, jsonLdGraph, serviceJsonLd, websitePackageJsonLd } from "@/lib/seo";
 import { cta, includedWebsite, pageMeta, practiceCases, products, routes, site } from "@/lib/site";
 import type { FaqItem } from "@/lib/faq";
 
@@ -61,6 +61,7 @@ export default function WebsitesPage() {
         data={jsonLdGraph(
           breadcrumbJsonLd([{ name: "Website", path: routes.websites }]),
           serviceJsonLd({ title: "Website", text: intro, href: routes.websites }),
+          websitePackageJsonLd(),
           faqJsonLd(faqs)
         )}
       />

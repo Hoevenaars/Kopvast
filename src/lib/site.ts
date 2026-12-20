@@ -18,6 +18,7 @@ export const site = {
   tagline: "Scherp denken. Sterk uitvoeren.",
   promise: "Je bedrijf is verder dan je website.",
   line: "Persoonlijk waar het telt. Efficiënt waar het kan.",
+  /** Canonieke productiehost. Apex `https://kopvast.nl` stuurt door naar www. */
   url: "https://www.kopvast.nl",
   email: "contact@kopvast.nl",
   /** Telefoonnummer pas invullen als het definitief is; tot die tijd blijft het uit de site en de structured data. */
