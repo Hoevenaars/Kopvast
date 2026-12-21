@@ -12,6 +12,7 @@ import {
   websiteJsonLd,
   websitePackageJsonLd,
 } from "./seo";
+import { formatPrice, getProduct } from "./products";
 import { pageMeta, routes, site } from "./site";
 
 const CANONICAL_ORIGIN = "https://www.kopvast.nl";
@@ -82,22 +83,28 @@ test("sitemap, robots en JSON-LD gebruiken dezelfde www-host", () => {
   }
 });
 
+function assertNoMerchantProductFields(serialized: string) {
+  assert.equal(serialized.includes('"Product"'), false);
+  assert.equal(serialized.includes('"brand"'), false);
+  assert.equal(serialized.includes("aggregateRating"), false);
+  assert.equal(serialized.includes("review"), false);
+  assert.equal(serialized.includes("shippingDetails"), false);
+  assert.equal(serialized.includes("hasMerchantReturnPolicy"), false);
+}
+
 test("het websitepakket is een Service met Offer, geen Product", () => {
   const node = websitePackageJsonLd();
   const serialized = JSON.stringify(node);
 
   assert.equal(node["@type"], "Service");
   assert.equal(node.name, "Kopvast Website");
+  assert.equal(node.image, `${CANONICAL_ORIGIN}/images/brand/kopvast-woordmerk-inkt.png`);
   assert.equal(node.offers["@type"], "Offer");
   assert.equal(node.offers.price, "1495");
   assert.equal(node.offers.priceCurrency, "EUR");
   assert.equal(node.offers.priceSpecification.valueAddedTaxIncluded, false);
   assert.equal(node.url, `${CANONICAL_ORIGIN}/websites#pakket`);
-  assert.equal(serialized.includes('"Product"'), false);
-  assert.equal(serialized.includes("aggregateRating"), false);
-  assert.equal(serialized.includes("review"), false);
-  assert.equal(serialized.includes("shippingDetails"), false);
-  assert.equal(serialized.includes("hasMerchantReturnPolicy"), false);
+  assertNoMerchantProductFields(serialized);
 });
 
 test("organisatie blijft ProfessionalService met OfferCatalog, zonder Product", () => {
@@ -105,6 +112,10 @@ test("organisatie blijft ProfessionalService met OfferCatalog, zonder Product", 
   const serialized = JSON.stringify(organization);
   assert.equal(organization["@type"], "ProfessionalService");
   assert.equal(organization.hasOfferCatalog["@type"], "OfferCatalog");
-  assert.equal(serialized.includes('"Product"'), false);
-  assert.equal(serialized.includes("aggregateRating"), false);
+  assert.equal(organization.logo, `${CANONICAL_ORIGIN}/images/brand/kopvast-k-op-kobalt.svg`);
+  assert.equal(organization.image, `${CANONICAL_ORIGIN}/images/brand/kopvast-woordmerk-inkt.png`);
+  assert.equal(organization.priceRange, formatPrice(getProduct("website_standard")?.priceExVat));
+  assert.equal("address" in organization, false);
+  assert.equal("telephone" in organization, false);
+  assertNoMerchantProductFields(serialized);
 });
