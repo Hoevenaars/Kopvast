@@ -1,5 +1,5 @@
 import type { FaqItem } from "@/lib/faq";
-import { WEBSITE_LIST_PRICE_EX_VAT, getProduct } from "@/lib/products";
+import { WEBSITE_LIST_PRICE_EX_VAT, formatPrice, getProduct } from "@/lib/products";
 import { services, site } from "@/lib/site";
 
 /**
@@ -10,8 +10,14 @@ import { services, site } from "@/lib/site";
 
 const orgId = `${site.url}/#organisatie`;
 const websiteId = `${site.url}/#website`;
+const brandLogo = `${site.url}/images/brand/kopvast-k-op-kobalt.svg`;
+const brandImage = `${site.url}/images/brand/kopvast-woordmerk-inkt.png`;
 
 const areaServed = site.areaServed.map((name) => ({ "@type": "City", name }));
+
+function websitePackagePrice() {
+  return getProduct("website_standard")?.priceExVat ?? WEBSITE_LIST_PRICE_EX_VAT;
+}
 
 export function organizationJsonLd() {
   return {
@@ -23,7 +29,9 @@ export function organizationJsonLd() {
     ...(site.phone ? { telephone: site.phone } : {}),
     slogan: site.brand.kernboodschap,
     description: site.description,
-    logo: `${site.url}/images/brand/kopvast-k-op-kobalt.svg`,
+    logo: brandLogo,
+    image: brandImage,
+    priceRange: formatPrice(websitePackagePrice()),
     areaServed,
     knowsLanguage: "nl",
     knowsAbout: ["merkidentiteit", "huisstijl", "webdesign", "websites bouwen", "procesautomatisering", "AI-automatisering"],
@@ -63,7 +71,7 @@ export function websiteJsonLd() {
  */
 export function websitePackageJsonLd() {
   const product = getProduct("website_standard");
-  const price = String(product?.priceExVat ?? WEBSITE_LIST_PRICE_EX_VAT);
+  const price = String(websitePackagePrice());
   const url = `${site.url}/websites#pakket`;
   return {
     "@type": "Service",
@@ -72,6 +80,7 @@ export function websitePackageJsonLd() {
     description: product?.description,
     serviceType: "Website laten maken",
     url,
+    image: brandImage,
     provider: { "@id": orgId },
     areaServed,
     offers: {
