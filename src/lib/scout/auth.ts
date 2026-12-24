@@ -3,7 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import { createHash } from "node:crypto";
 import { refreshClient } from "@/lib/refresh";
 import { isAdminEmail, isEmail, normalizeEmail } from "@/lib/product";
-import { loginWithPassword, readSession, startLogin, verifyLoginCode } from "@/lib/auth";
+import { loginWithPassword, readSession, startLogin, verifyLoginCode, type LoginIntent } from "@/lib/auth";
+import { assertAuthAllowed, lockoutMessage, recordAuthFailure } from "@/lib/login-guard";
 import { createToken, hashToken } from "@/lib/tokens";
 import {
   allowedEmails,
@@ -170,18 +171,34 @@ export async function requireScoutUser(): Promise<ScoutUser> {
   return user;
 }
 
-export async function requestScoutLogin(email: string) {
+async function scoutLoginGate(): Promise<LoginIntent | null> {
+  const gate = await assertAuthAllowed();
+  if (gate.ok) return null;
+  return { ok: false, message: lockoutMessage(gate.lockedUntil) };
+}
+
+async function scoutDenied(email: string, method: "password" | "code" | "code_request"): Promise<LoginIntent> {
+  const failure = await recordAuthFailure({ email, surface: "scout", method });
+  if (!failure.ok) return { ok: false, message: lockoutMessage(failure.lockedUntil) };
+  return { ok: false, message: "Dit account heeft geen toegang tot Scout." };
+}
+
+export async function requestScoutLogin(email: string): Promise<LoginIntent> {
+  const locked = await scoutLoginGate();
+  if (locked) return locked;
   const normalized = normalizeEmail(email);
   if (!emailAllowed(normalized)) {
-    return { ok: false as const, message: "Dit account heeft geen toegang tot Scout." };
+    return scoutDenied(normalized, "code_request");
   }
   return startLogin(normalized);
 }
 
-export async function loginScoutWithPassword(email: string, password: string) {
+export async function loginScoutWithPassword(email: string, password: string): Promise<LoginIntent> {
+  const locked = await scoutLoginGate();
+  if (locked) return locked;
   const normalized = normalizeEmail(email);
   if (!emailAllowed(normalized)) {
-    return { ok: false as const, message: "Dit account heeft geen toegang tot Scout." };
+    return scoutDenied(normalized, "password");
   }
   const result = await loginWithPassword(normalized, password, "/");
   if (!result.ok) return result;
@@ -191,10 +208,12 @@ export async function loginScoutWithPassword(email: string, password: string) {
   return result;
 }
 
-export async function verifyScoutLoginCode(email: string, code: string) {
+export async function verifyScoutLoginCode(email: string, code: string): Promise<LoginIntent> {
+  const locked = await scoutLoginGate();
+  if (locked) return locked;
   const normalized = normalizeEmail(email);
   if (!emailAllowed(normalized)) {
-    return { ok: false as const, message: "Dit account heeft geen toegang tot Scout." };
+    return scoutDenied(normalized, "code");
   }
   const result = await verifyLoginCode(normalized, code, "/");
   if (!result.ok) return result;

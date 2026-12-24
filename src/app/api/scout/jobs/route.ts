@@ -7,7 +7,6 @@ function authorized(request: NextRequest) {
   const secret = scoutCronSecret();
   const header = request.headers.get("authorization") ?? "";
   if (secret && header === `Bearer ${secret}`) return true;
-  if (process.env.NODE_ENV !== "production" && !secret) return true;
   return false;
 }
 
