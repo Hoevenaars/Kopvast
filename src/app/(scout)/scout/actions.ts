@@ -27,6 +27,7 @@ import { approveDraft, getLead, saveDraft, updateScoutLeadCompanyName, updateSco
 import { syncProspectFromScout } from "@/lib/scout/crm";
 import { ensureScoutUnreachableDraft } from "@/lib/scout/unreachable";
 import { consumeRateLimit, rateLimitMessage } from "@/lib/scout/rate-limit";
+import { resolveClientIp } from "@/lib/login-guard";
 import { inferSource } from "@/lib/scout/urls";
 import type { DuplicateLead } from "@/lib/scout/types";
 
@@ -272,7 +273,7 @@ export async function approveDraftAction(formData: FormData) {
 }
 
 export async function scoutLoginAction(_prev: ScoutLoginState, formData: FormData): Promise<ScoutLoginState> {
-  const limited = await consumeRateLimit("login", String(formData.get("email") ?? "anon"));
+  const limited = await consumeRateLimit("login", await resolveClientIp());
   if (!limited.ok) return { ok: false, message: rateLimitMessage(limited.retryAfterSec) };
 
   const email = String(formData.get("email") ?? "");

@@ -80,6 +80,28 @@ export type LocalCredential = {
   locked_until: string | null;
 };
 
+export type LocalAuthEvent = {
+  id: string;
+  created_at: string;
+  ip_address: string;
+  email: string | null;
+  surface: string;
+  method: string;
+  outcome: string;
+  detail: string | null;
+};
+
+export type LocalAuthLockout = {
+  ip_address: string;
+  locked_at: string;
+  locked_until: string;
+  failure_count: number;
+  email: string | null;
+  surface: string;
+  alert_claimed_at: string | null;
+  alert_sent_at: string | null;
+};
+
 export type LocalMailTemplate = {
   key: string;
   fields: Record<string, string>;
@@ -96,6 +118,8 @@ export type Store = {
   sessions: LocalSession[];
   tokens: LocalToken[];
   credentials: LocalCredential[];
+  authEvents: LocalAuthEvent[];
+  authLockouts: LocalAuthLockout[];
   todoBuckets: TodoBucketRow[];
   todoLabels: TodoLabelRow[];
   todos: TodoRow[];
@@ -150,6 +174,8 @@ const empty = (): Store => ({
   sessions: [],
   tokens: [],
   credentials: [],
+  authEvents: [],
+  authLockouts: [],
   todoBuckets: [],
   todoLabels: [],
   todos: [],
@@ -198,6 +224,8 @@ export async function readStore(): Promise<Store> {
         ...item,
         failed_attempts: item.failed_attempts ?? 0,
       })),
+      authEvents: parsed.authEvents ?? [],
+      authLockouts: parsed.authLockouts ?? [],
       mailTemplates: parsed.mailTemplates ?? [],
       billingInvoices: parsed.billingInvoices ?? [],
       recurring: parsed.recurring ?? [],
@@ -253,11 +281,31 @@ export async function withIsolatedStore<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
+const storeLocks = new Map<string, Promise<unknown>>();
+
 export async function mutateStore<T>(fn: (store: Store) => T | Promise<T>) {
-  const store = await readStore();
-  const result = await fn(store);
-  await writeStore(store);
-  return result;
+  const file = storeFile();
+  const previous = storeLocks.get(file) ?? Promise.resolve();
+  let release: () => void = () => undefined;
+  const current = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  storeLocks.set(
+    file,
+    previous.then(
+      () => current,
+      () => current
+    )
+  );
+  await previous.catch(() => undefined);
+  try {
+    const store = await readStore();
+    const result = await fn(store);
+    await writeStore(store);
+    return result;
+  } finally {
+    release();
+  }
 }
 
 export function newId() {

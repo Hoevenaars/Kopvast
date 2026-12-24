@@ -1,27 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isCredentialLocked } from "./credentials";
+import { hashPassword, verifyPassword } from "./passwords";
+import { saveCredential, getCredential } from "./credentials";
+import { withIsolatedStore } from "./workspace-store";
 
-test("blokkade geldt alleen zolang locked_until in de toekomst ligt", () => {
-  assert.equal(isCredentialLocked(null), false);
-  assert.equal(
-    isCredentialLocked({
-      email: "contact@kopvast.nl",
-      password_hash: "scrypt$x",
-      password_updated_at: new Date().toISOString(),
-      failed_attempts: 5,
-      locked_until: new Date(Date.now() - 1000).toISOString(),
-    }),
-    false
-  );
-  assert.equal(
-    isCredentialLocked({
-      email: "contact@kopvast.nl",
-      password_hash: "scrypt$x",
-      password_updated_at: new Date().toISOString(),
-      failed_attempts: 5,
-      locked_until: new Date(Date.now() + 60_000).toISOString(),
-    }),
-    true
-  );
+test("bewaart hashes en wist geen account bij een nieuw wachtwoord", async () => {
+  await withIsolatedStore(async () => {
+    const hash = await hashPassword("een-sterk-wachtwoord");
+    const stored = await saveCredential("Contact@Kopvast.nl", hash);
+    assert.equal(stored.ok, true);
+    const row = await getCredential("contact@kopvast.nl");
+    assert.ok(row);
+    assert.equal(row?.failed_attempts, 0);
+    assert.equal(row?.locked_until, null);
+    assert.equal(await verifyPassword("een-sterk-wachtwoord", row!.password_hash), true);
+  });
 });

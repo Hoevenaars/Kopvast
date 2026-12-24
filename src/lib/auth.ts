@@ -1,12 +1,14 @@
 import { cookies } from "next/headers";
 import { refreshClient } from "@/lib/refresh";
+import { getCredential, saveCredential } from "@/lib/credentials";
 import {
-  clearFailedPassword,
-  getCredential,
-  isCredentialLocked,
-  recordFailedPassword,
-  saveCredential,
-} from "@/lib/credentials";
+  assertAuthAllowed,
+  lockoutMessage,
+  recordAuthEvent,
+  recordAuthFailure,
+  recordAuthSuccess,
+  type AuthSurface,
+} from "@/lib/login-guard";
 import { hashPassword, validatePassword, verifyPassword } from "@/lib/passwords";
 import {
   customerPortalAfterPublicAccept,
@@ -80,11 +82,26 @@ export async function resolveLoginRole(email: string): Promise<SessionRole | nul
   return null;
 }
 
+async function denyIfLocked(): Promise<LoginIntent | null> {
+  const gate = await assertAuthAllowed();
+  if (gate.ok) return null;
+  return { ok: false, message: lockoutMessage(gate.lockedUntil) };
+}
+
+function surfaceForRole(role: SessionRole | null): AuthSurface {
+  if (role === "admin") return "admin";
+  if (role === "customer") return "customer";
+  return "login";
+}
+
 export async function startLogin(emailInput: string): Promise<LoginIntent> {
   const email = normalizeEmail(emailInput);
   if (!isEmail(email)) {
     return { ok: false, message: "Vul een geldig e-mailadres in." };
   }
+
+  const locked = await denyIfLocked();
+  if (locked) return locked;
 
   const role = await resolveLoginRole(email);
   if (!role) {
@@ -117,13 +134,20 @@ export async function verifyLoginCode(
     };
   }
 
+  const locked = await denyIfLocked();
+  if (locked) return { ...locked, needsCode: true, email };
+
   const role = await resolveLoginRole(email);
   if (!role) {
+    const failure = await recordAuthFailure({ email, surface: "login", method: "code" });
+    if (!failure.ok) return { ok: false, message: lockoutMessage(failure.lockedUntil), needsCode: true, email };
     return { ok: false, message: "Deze code klopt niet of is verlopen.", needsCode: true, email };
   }
 
   const record = await consumeCodeToken(email, codeInput, role);
   if (!record) {
+    const failure = await recordAuthFailure({ email, surface: surfaceForRole(role), method: "code" });
+    if (!failure.ok) return { ok: false, message: lockoutMessage(failure.lockedUntil), needsCode: true, email };
     return { ok: false, message: "Deze code klopt niet of is verlopen.", needsCode: true, email };
   }
 
@@ -132,11 +156,14 @@ export async function verifyLoginCode(
     role,
     organizationId: (await findMember(email))?.organization_id ?? null,
   });
+  await recordAuthSuccess({ email, surface: surfaceForRole(role), method: "code" });
   return { ok: true, emailed: false, destination: safeNext(next, role) };
 }
 
 export async function consumeLoginToken(token: string) {
   if (!token.trim()) return null;
+  const gate = await assertAuthAllowed();
+  if (!gate.ok) return null;
   const tokenHash = hashToken(token);
   const supabase = refreshClient();
 
@@ -146,16 +173,21 @@ export async function consumeLoginToken(token: string) {
       .select("id, email, purpose, expires_at, used_at")
       .eq("token_hash", tokenHash)
       .maybeSingle();
-    if (error || !data || data.used_at || Date.parse(data.expires_at) < Date.now()) return null;
+    if (error || !data || data.used_at || Date.parse(data.expires_at) < Date.now()) {
+      await recordAuthFailure({ email: data?.email ?? null, surface: "login", method: "token" });
+      return null;
+    }
     if (data.purpose === "password_reset") return null;
     await supabase.from("kopvast_login_tokens").update({ used_at: new Date().toISOString() }).eq("id", data.id);
     const role = data.purpose === "admin" ? "admin" : "customer";
     const member = await findMember(data.email);
-    return createSession({
+    const session = await createSession({
       email: data.email,
       role,
       organizationId: member?.organization_id ?? null,
     });
+    await recordAuthSuccess({ email: data.email, surface: surfaceForRole(role), method: "token" });
+    return session;
   }
 
   const record = await mutateStore((store) => {
@@ -166,13 +198,19 @@ export async function consumeLoginToken(token: string) {
     found.used_at = new Date().toISOString();
     return found;
   });
-  if (!record) return null;
+  if (!record) {
+    await recordAuthFailure({ surface: "login", method: "token" });
+    return null;
+  }
   const member = await findMember(record.email);
-  return createSession({
+  const role = record.purpose === "admin" ? "admin" : "customer";
+  const session = await createSession({
     email: record.email,
-    role: record.purpose === "admin" ? "admin" : "customer",
+    role,
     organizationId: member?.organization_id ?? null,
   });
+  await recordAuthSuccess({ email: record.email, surface: surfaceForRole(role), method: "token" });
+  return session;
 }
 
 export async function createSession(input: {
@@ -272,6 +310,7 @@ export async function clearSession() {
   const token = jar.get(SESSION_COOKIE)?.value;
   jar.delete(SESSION_COOKIE);
   if (!token) return;
+  await recordAuthEvent({ surface: "login", method: "session", outcome: "logout" });
   const tokenHash = hashToken(token);
   const supabase = refreshClient();
   if (supabase) {
@@ -319,23 +358,28 @@ export async function loginWithPassword(emailInput: string, password: string, ne
   const email = normalizeEmail(emailInput);
   if (!isEmail(email) || !password) return invalidLogin;
 
+  const locked = await denyIfLocked();
+  if (locked) return locked;
+
   const role = await resolveLoginRole(email);
   const credential = await getCredential(email);
   if (!role || !credential) {
+    const failure = await recordAuthFailure({ email, surface: surfaceForRole(role), method: "password" });
+    if (!failure.ok) return { ok: false, message: lockoutMessage(failure.lockedUntil) };
     return invalidLogin;
   }
-  if (isCredentialLocked(credential)) return invalidLogin;
   if (!(await verifyPassword(password, credential.password_hash))) {
-    await recordFailedPassword(email);
+    const failure = await recordAuthFailure({ email, surface: surfaceForRole(role), method: "password" });
+    if (!failure.ok) return { ok: false, message: lockoutMessage(failure.lockedUntil) };
     return invalidLogin;
   }
 
-  await clearFailedPassword(email);
   await createSession({
     email,
     role,
     organizationId: (await findMember(email))?.organization_id ?? null,
   });
+  await recordAuthSuccess({ email, surface: surfaceForRole(role), method: "password" });
   return { ok: true, emailed: false, destination: safeNext(next, role) };
 }
 
@@ -355,9 +399,12 @@ export async function changePassword(input: {
   const existing = await getCredential(email);
   if (existing) {
     if (!input.currentPassword) return { ok: false, message: "Vul je huidige wachtwoord in." };
-    if (isCredentialLocked(existing)) return invalidLogin;
+    const locked = await denyIfLocked();
+    if (locked) return locked;
     if (!(await verifyPassword(input.currentPassword, existing.password_hash))) {
-      await recordFailedPassword(email);
+      const role = await resolveLoginRole(email);
+      const failure = await recordAuthFailure({ email, surface: surfaceForRole(role), method: "password" });
+      if (!failure.ok) return { ok: false, message: lockoutMessage(failure.lockedUntil) };
       return { ok: false, message: "Het huidige wachtwoord klopt niet." };
     }
   }
@@ -379,6 +426,8 @@ export async function requestPasswordReset(emailInput: string): Promise<LoginInt
   if (!isEmail(email)) {
     return { ok: false, message: "Vul een geldig e-mailadres in." };
   }
+  const locked = await denyIfLocked();
+  if (locked) return locked;
   const role = await resolveLoginRole(email);
   if (!role) {
     return { ok: true, emailed: true, needsCode: true, email };
@@ -407,6 +456,8 @@ export async function resetPasswordWithCode(
       email: isEmail(email) ? email : undefined,
     };
   }
+  const locked = await denyIfLocked();
+  if (locked) return { ...locked, needsCode: true, email };
   if (password !== confirm) {
     return { ok: false, message: "De wachtwoorden komen niet overeen.", needsCode: true, email };
   }
@@ -415,6 +466,8 @@ export async function resetPasswordWithCode(
 
   const record = await consumeCodeToken(email, codeInput, "password_reset");
   if (!record) {
+    const failure = await recordAuthFailure({ email, surface: "password_reset", method: "code" });
+    if (!failure.ok) return { ok: false, message: lockoutMessage(failure.lockedUntil), needsCode: true, email };
     return { ok: false, message: "Deze code klopt niet of is verlopen.", needsCode: true, email };
   }
 
@@ -427,8 +480,12 @@ export async function resetPasswordWithToken(token: string, password: string, co
   }
   const rules = validatePassword(password);
   if (!rules.ok) return rules;
+  const locked = await denyIfLocked();
+  if (locked) return locked;
   const record = await consumePurposeToken(token, "password_reset");
   if (!record) {
+    const failure = await recordAuthFailure({ surface: "password_reset", method: "token" });
+    if (!failure.ok) return { ok: false, message: lockoutMessage(failure.lockedUntil) };
     return { ok: false, message: "Deze herstelcode is verlopen of al gebruikt." };
   }
   const passwordRules = validatePassword(password, record.email);
@@ -446,6 +503,7 @@ async function finishPasswordReset(email: string, password: string): Promise<Log
     role,
     organizationId: (await findMember(email))?.organization_id ?? null,
   });
+  await recordAuthSuccess({ email, surface: "password_reset", method: "code" });
   return { ok: true, emailed: false, destination: destinationForRole(role) };
 }
 
