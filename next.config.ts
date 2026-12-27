@@ -1,5 +1,23 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === "development";
+
+// Report-only: browsers log violations and never block. Matches what kopvast.nl
+// actually loads (self-hosted Next assets, inline styles/scripts, local media).
+const cspReportOnly = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "media-src 'self'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
@@ -21,6 +39,11 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-DNS-Prefetch-Control", value: "off" },
         ],
+      },
+      {
+        // Scout already sends an enforcing CSP. Leave those responses unchanged.
+        source: "/((?!scout(?:/|$)|api/scout(?:/|$)).*)",
+        headers: [{ key: "Content-Security-Policy-Report-Only", value: cspReportOnly }],
       },
       {
         source: "/scout/:path*",
