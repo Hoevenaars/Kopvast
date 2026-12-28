@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createLead } from "@/lib/leads";
 
+import { guardPublicRequest } from "@/lib/public-rate-limit";
+
 export const runtime = "nodejs";
 
 function detailsFromBody(value: unknown): Record<string, string> {
@@ -13,6 +15,8 @@ function detailsFromBody(value: unknown): Record<string, string> {
 }
 
 export async function POST(request: Request) {
+  const gate = await guardPublicRequest("aanvraag", request.headers);
+  if (!gate.ok) return NextResponse.json({ message: gate.message }, { status: gate.status, headers: { "Retry-After": String(gate.retryAfterSec), "Cache-Control": "no-store" } });
   const body = await request.json().catch(() => null);
   const result = await createLead({
     name: typeof body?.name === "string" ? body.name : "",
