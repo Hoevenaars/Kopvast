@@ -1,0 +1,61 @@
+name: IndexNow
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+concurrency:
+  group: indexnow-${{ github.event.deployment.id || github.run_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  notify:
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.deployment_status.state == 'success' &&
+        github.event.deployment.environment == 'Production'
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - name: Eenmaal per deploy
+        id: once
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-submitted
+          key: indexnow-${{ github.event.deployment.id || github.run_id }}
+
+      - name: Checkout
+        if: steps.once.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        if: steps.once.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: IndexNow melden
+        if: steps.once.outputs.cache-hit != 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INDEXNOW_SHA: ${{ github.event.deployment.sha || github.sha }}
+        run: node scripts/indexnow-submit.mjs
+
+      - name: Markeer als gemeld
+        if: steps.once.outputs.cache-hit != 'true'
+        run: mkdir -p .indexnow-submitted && date -u +"%Y-%m-%dT%H:%M:%SZ" > .indexnow-submitted/done
+
+      - name: Bewaar melding
+        if: steps.once.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow-submitted
+          key: indexnow-${{ github.event.deployment.id || github.run_id }}
