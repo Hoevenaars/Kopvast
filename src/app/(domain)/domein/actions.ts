@@ -1,5 +1,7 @@
 "use server";
 
+import { guardPublicRequest } from "@/lib/public-rate-limit";
+
 import { createLead, type LeadResult } from "@/lib/leads";
 import {
   DOMAIN_LANDING_SOURCE,
@@ -13,6 +15,8 @@ export async function submitDomainInterest(
   _previous: LeadResult | null,
   formData: FormData
 ): Promise<LeadResult> {
+  const gate = await guardPublicRequest("aanvraag");
+  if (!gate.ok) return { ok: false, message: gate.message };
   const domain = parseDomainParam(formData.get("domain"));
   const intent = parseDomainIntent(formData.get("intent"));
   const bid = parseBidAmount(String(formData.get("bidAmount") ?? ""));

@@ -41,6 +41,10 @@ export function ScanForm({ compact = false }: { compact?: boolean; look?: "class
         We kijken alleen naar de openbare homepage. Geen oordeel over je bedrijf, geen automatische opvolgmail.
       </p>
 
+      {result?.status === "rate_limited" || result?.status === "temporarily_unavailable" ? (
+        <p role="alert" className="mt-8 border-2 border-kv-inkt bg-kv-vlak p-5 text-lg text-kv-inkt">{result.message}</p>
+      ) : null}
+
       {result?.status === "invalid" || result?.status === "blocked" ? (
         <div role="alert" className="mt-8 border-2 border-kv-inkt bg-kv-vlak p-5">
           <p className="text-lg font-semibold text-kv-inkt">Dit adres kunnen we niet controleren</p>

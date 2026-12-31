@@ -1,5 +1,7 @@
 "use server";
 
+import { guardPublicRequest } from "@/lib/public-rate-limit";
+
 import { after } from "next/server";
 import { acquireLead } from "@/lib/acquire";
 import { parseInterestSubject, stripUntrustedCommercialFields } from "@/lib/interest";
@@ -11,6 +13,8 @@ export async function submitAanvraag(
   _previous: LeadResult | null,
   formData: FormData
 ): Promise<LeadResult> {
+  const gate = await guardPublicRequest("aanvraag");
+  if (!gate.ok) return { ok: false, message: gate.message };
   const name = String(formData.get("name") ?? "");
   const email = String(formData.get("email") ?? "");
   const company = String(formData.get("company") ?? "");
