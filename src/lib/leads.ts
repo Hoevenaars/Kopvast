@@ -184,6 +184,13 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
   if (!stored.ok) return stored;
   if (stored.duplicate) return { ok: true, duplicate: true, emailed: false, id: stored.id };
 
+  if (explicitLeadStore()) {
+    const { attachLeadMeasurement } = await import("@/lib/measurement");
+    await attachLeadMeasurement({ leadId: stored.id, details }).catch((error) => {
+      console.error("[kopvast] Attributie bij aanvraag mislukt", error instanceof Error ? error.name : "attribution");
+    });
+  }
+
   await recordPublicRequestActivity({
     leadId: stored.id,
     source,

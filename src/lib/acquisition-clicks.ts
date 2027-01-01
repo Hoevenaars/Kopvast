@@ -358,6 +358,7 @@ export async function loadTrackedLanding(token: string) {
       : "We namen contact op omdat een eigen website hier een logische stap kan zijn.";
   return {
     token,
+    linkId: link.id,
     prospectId: link.prospectId,
     choice: link.choice,
     company,

@@ -40,7 +40,8 @@ export default function PrivacyPage() {
             van de homepage. Die check kan intern worden bewaard om te beoordelen of Kopvast Website
             past. We vullen ontbrekende bedrijfsgegevens niet aan met gissingen. Via inloggen op de
             klant- of adminconsole: je e-mailadres en een sessiecookie, zodat je bij je eigen
-            projecten, bestanden of interne aanvragen kunt.
+            projecten, bestanden of interne aanvragen kunt. Voor sitestatistiek: pagina, herkomst
+            (UTM, verwijzer of mailklik) en een gehashte bezoekerssleutel, zonder cookie.
           </p>
         </section>
         <section>
@@ -49,6 +50,9 @@ export default function PrivacyPage() {
             Aanvragen slaan we op om je te kunnen helpen en om dubbele berichten te voorkomen. De
             websitecheck bestaat om je inzichten te tonen, een passend aanbod te laten zien en intern
             te bepalen of opvolging zinvol is. Een paginaweergave is geen toestemming voor marketing.
+            Cookieloze statistiek gebruiken we om te zien welke pagina’s en campagnes tot een
+            aanvraag leiden. Bij een aanvraag bewaren we first touch, last touch en de
+            attributiestatus.
           </p>
         </section>
         <section>

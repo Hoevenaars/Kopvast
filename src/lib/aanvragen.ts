@@ -90,6 +90,9 @@ function mapLeadRow(row: Record<string, unknown>, proposal?: { id: string; statu
     payload,
     proposal_id: proposal?.id ?? null,
     proposal_status: mapLiveProposalStatus(proposal?.status),
+    attribution: row.attribution ?? payload?.attribution ?? null,
+    attribution_capture: asString(row.attribution_capture) || (typeof payload?.attribution_capture === "string" ? payload.attribution_capture : null),
+    acquisition_click_id: asString(row.acquisition_click_id) || null,
   };
 }
 
@@ -430,6 +433,8 @@ export async function createManualAanvraag(input: {
       actorEmail: input.actorEmail,
       metadata: { source: "MANUAL" },
     });
+    const { attachLeadMeasurement } = await import("@/lib/measurement");
+    await attachLeadMeasurement({ leadId: data.id as string, manual: true }).catch(() => null);
     return { ok: true, id: data.id as string };
   }
 

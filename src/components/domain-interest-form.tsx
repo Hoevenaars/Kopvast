@@ -50,7 +50,7 @@ export function DomainInterestForm({ domain }: { domain: string | null }) {
       </div>
 
       {intent ? (
-        <form action={action} className="space-y-5 border border-kv-lijn bg-kv-papier p-6 md:p-8">
+        <form action={action} data-kv-lead-form="" className="space-y-5 border border-kv-lijn bg-kv-papier p-6 md:p-8">
           <input type="hidden" name="intent" value={intent} />
           {domain ? <input type="hidden" name="domain" value={domain} /> : null}
 

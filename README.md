@@ -59,6 +59,7 @@ Kopieer `.env.example` naar `.env.local` als je e-mailnotificaties wilt.
 | `CONTACT_TO_EMAIL` | Ontvangstadres voor aanvragen, standaard `contact@kopvast.nl`. |
 | `RESEND_WEBHOOK_SECRET` | Controleert Resend-webhooks op `/api/resend/webhook`. |
 | `KOPVAST_SESSION_SECRET` | Tekent inlogsessies voor `/klant` en `/admin`. In productie verplicht als er geen service-role is. |
+| `KOPVAST_MEASUREMENT_SECRET` | Optioneel. HMAC voor cookieloze bezoekershashes. Valt terug op `KOPVAST_SESSION_SECRET`. |
 | `KOPVAST_ADMIN_EMAILS` | Kommagescheiden adminadressen. Adressen op `@kopvast.nl` zijn altijd admin. |
 | `OPENAI_API_KEY` | Optioneel. Zonder sleutel wordt de URL wel opgeslagen, maar draait de AI niet. |
 | `EMAIL_MODE` | Lokaal: `TEST` (standaard) of `LIVE`. Buiten productie blijft verzending TEST, tenzij je hier expliciet `LIVE` zet. In productie wint Admin → Instellingen. |

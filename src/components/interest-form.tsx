@@ -52,7 +52,7 @@ export function InterestForm({
   }
 
   return (
-    <form action={action} className="space-y-5 border border-kv-lijn bg-white p-6 md:p-8">
+    <form action={action} data-kv-lead-form="" className="space-y-5 border border-kv-lijn bg-white p-6 md:p-8">
       <input type="hidden" name="source" value={source} />
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <input type="hidden" name="Landing" value={landing} />

@@ -141,15 +141,21 @@ function isMissingColumn(error: { message?: string } | null | undefined, column:
   return new RegExp(column, "i").test(error?.message ?? "") && /column|schema cache|does not exist/i.test(error?.message ?? "");
 }
 
-async function attachSavedLead(lead: InboundLeadInput, requestId: string) {
+async function attachSavedLead(lead: InboundLeadInput, requestId: string, prospectId?: string | null) {
   const { attachInboundLeadToProspect } = await import("@/lib/commercial-handoffs");
   await attachInboundLeadToProspect({
     requestId,
     email: lead.email,
     website: lead.website,
     organization: lead.company,
-    prospectId: typeof lead.details.prospect_id === "string" ? lead.details.prospect_id : null,
+    prospectId: prospectId || (typeof lead.details.prospect_id === "string" ? lead.details.prospect_id : null),
   });
+}
+
+async function recordSavedLead(lead: InboundLeadInput, requestId: string) {
+  const { attachLeadMeasurement } = await import("@/lib/measurement");
+  const measured = await attachLeadMeasurement({ leadId: requestId, details: lead.details });
+  await attachSavedLead(lead, requestId, measured.prospectId);
 }
 
 export async function persistPublicInboundLead(
@@ -166,7 +172,7 @@ export async function persistPublicInboundLead(
   const withKey = key ? { ...mapped, idempotency_key: key } : mapped;
   const first = await supabase.from("inbound_leads").insert(withKey).select("id").single();
   if (!first.error && first.data?.id) {
-    await attachSavedLead(lead, first.data.id as string);
+    await recordSavedLead(lead, first.data.id as string);
     return { ok: true, id: first.data.id as string, duplicate: false };
   }
 
@@ -185,7 +191,7 @@ export async function persistPublicInboundLead(
     void _fit;
     const retry = await supabase.from("inbound_leads").insert(legacy).select("id").single();
     if (!retry.error && retry.data?.id) {
-      await attachSavedLead(lead, retry.data.id as string);
+      await recordSavedLead(lead, retry.data.id as string);
       return { ok: true, id: retry.data.id as string, duplicate: false };
     }
     logStoreFailure(retry.error);
