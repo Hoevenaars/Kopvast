@@ -14,8 +14,9 @@ import { PageIntro } from "@/components/workspace/page-frame";
 import { StatusBadge, toneForStatus } from "@/components/workspace/status-badge";
 import { loadAanvraag, organizationLabel } from "@/lib/aanvragen";
 import { aanvraagStatuses, domainAanvraagFields, requestBron } from "@/lib/aanvragen-model";
-import { FINDING_CATEGORY_LABELS, formatNlDate, labelForFit, productFits } from "@/lib/acquisition-constants";
+import { FINDING_CATEGORY_LABELS, formatNlDate, formatNlDateTime, labelForFit, productFits } from "@/lib/acquisition-constants";
 import { parseInterestSubject } from "@/lib/interest";
+import { herkomstBlok } from "@/lib/attribution";
 import { loadOrderByLead } from "@/lib/order-ops";
 import { labelFor, workspaceRoutes } from "@/lib/product";
 
@@ -30,6 +31,17 @@ export default async function AanvraagDetailPage({ params }: { params: Promise<{
   const row = await loadAanvraag(id);
   if (!row) notFound();
   const order = await loadOrderByLead(row.id);
+  const herkomst = herkomstBlok(
+    {
+      attribution: row.attribution,
+      attributionCapture: row.attribution_capture,
+      clickLinked: Boolean(row.acquisition_click_id),
+      legacySource: typeof row.payload?.utm_source === "string" ? row.payload.utm_source : null,
+      legacyMedium: typeof row.payload?.utm_medium === "string" ? row.payload.utm_medium : null,
+      legacyCampaign: typeof row.payload?.utm_campaign === "string" ? row.payload.utm_campaign : null,
+    },
+    formatNlDateTime
+  );
 
   const dienstRaw = typeof row.payload?.dienst === "string" ? row.payload.dienst : "";
   const dienst = parseInterestSubject(dienstRaw)?.label || parseInterestSubject(row.request_detail)?.label || "";
@@ -89,6 +101,26 @@ export default async function AanvraagDetailPage({ params }: { params: Promise<{
           <Item label="Website" value={row.website || "—"} href={row.website || undefined} />
           <Item label="Bron" value={requestBron(row)} />
         </dl>
+      </section>
+
+      <section className="rounded-2xl border border-ink/10 bg-white p-5">
+        <h2 className="font-semibold">Herkomst</h2>
+        <p className="mt-2 text-sm text-ink/55">Attributiestatus: {herkomst.status}</p>
+        {herkomst.regels.length === 0 ? (
+          <p className="mt-3 text-sm text-ink/45">{herkomst.toelichting || "Herkomst niet geregistreerd."}</p>
+        ) : (
+          <dl className="mt-4 divide-y divide-ink/6">
+            {herkomst.regels.map((regel) => (
+              <div key={regel.label} className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
+                <dt className="text-sm text-ink/45">{regel.label}</dt>
+                <dd className="text-sm text-ink">{regel.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {herkomst.regels.length > 0 && herkomst.toelichting ? (
+          <p className="mt-3 text-sm text-ink/55">{herkomst.toelichting}</p>
+        ) : null}
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">

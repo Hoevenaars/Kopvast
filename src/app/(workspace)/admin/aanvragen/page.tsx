@@ -9,6 +9,7 @@ import {
   isAanvraagFilter,
   requestBron,
 } from "@/lib/aanvragen-model";
+import { herkomstKort } from "@/lib/attribution";
 import { formatNlDate, labelForFit } from "@/lib/acquisition-constants";
 import { labelFor, leadStatuses, workspaceRoutes } from "@/lib/product";
 import { cn } from "@/lib/utils";
@@ -108,7 +109,19 @@ export default async function AdminAanvragenPage({
                       <span className="mt-0.5 block text-ink/45">{item.email}</span>
                     </p>
                     <p className="text-sm text-ink/70">{websiteLabel(item)}</p>
-                    <p className="text-sm text-ink/70">{requestBron(item)}</p>
+                    <p className="text-sm text-ink/70">
+                      {requestBron(item)}
+                      <span className="mt-0.5 block text-ink/45">
+                        {herkomstKort({
+                          attribution: item.attribution,
+                          attributionCapture: item.attribution_capture,
+                          clickLinked: Boolean(item.acquisition_click_id),
+                          legacySource: typeof item.payload?.utm_source === "string" ? item.payload.utm_source : null,
+                          legacyMedium: typeof item.payload?.utm_medium === "string" ? item.payload.utm_medium : null,
+                          legacyCampaign: typeof item.payload?.utm_campaign === "string" ? item.payload.utm_campaign : null,
+                        })}
+                      </span>
+                    </p>
                     <p className="text-sm font-medium">{labelForFit(item.product_fit)}</p>
                     <p className="text-sm font-medium">{labelFor(leadStatuses, item.status)}</p>
                     <p className="text-sm text-ink/70">{item.next_action || "—"}</p>

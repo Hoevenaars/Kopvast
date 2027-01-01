@@ -16,6 +16,17 @@ export async function confirmAcquisitionInterest(
     prospectId: landing.prospectId,
     choice: landing.choice,
   });
+  if (result.ok && result.requestId) {
+    const { attachLeadMeasurement } = await import("@/lib/measurement");
+    await attachLeadMeasurement({
+      leadId: result.requestId,
+      details: {
+        t: landing.token,
+        prospect_id: landing.prospectId,
+        Landing: "/start",
+      },
+    }).catch(() => null);
+  }
   if (!result.ok) return { ok: false, message: result.message };
   return { ok: true, already: result.already };
 }

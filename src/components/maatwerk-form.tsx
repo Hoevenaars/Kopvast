@@ -64,6 +64,7 @@ export function MaatwerkForm() {
     <form
       action={step === steps.length - 1 ? action : undefined}
       onSubmit={step === steps.length - 1 ? undefined : next}
+      data-kv-lead-form=""
       className="space-y-6"
     >
       <input type="hidden" name="source" value="maatwerk" />

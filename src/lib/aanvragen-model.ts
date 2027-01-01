@@ -66,6 +66,9 @@ export type AanvraagRecord = {
   payload: Record<string, unknown> | null;
   proposal_id: string | null;
   proposal_status: ProposalStatus | null;
+  attribution: unknown;
+  attribution_capture: string | null;
+  acquisition_click_id: string | null;
 };
 
 export type ProposalLineInput = {

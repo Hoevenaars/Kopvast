@@ -32,7 +32,7 @@ export function AcquisitionConfirm({
   }
 
   return (
-    <form action={action} className="space-y-5 border border-kv-lijn bg-white p-6 md:p-8">
+    <form action={action} data-kv-lead-form="" className="space-y-5 border border-kv-lijn bg-white p-6 md:p-8">
       <input type="hidden" name="token" value={token} />
       <p className="text-sm leading-6 text-kv-zacht">{reason}</p>
       <p className="text-sm leading-6 text-kv-inkt">{copy.step}</p>
