@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start --port 43127",
     "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "tsx --test src/lib/*.test.ts src/lib/**/*.test.ts src/lib/scout.test.ts scripts/*.test.mjs",
     "capture:cases": "tsx scripts/capture-cases.ts",
     "email": "email dev --dir src/emails --port 3333"
